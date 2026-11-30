@@ -134,3 +134,27 @@ sistema il calendario che le pause le facciamo ogni ora durante laboratorio e du
 nella pausa vanno le prenotazioni
 
 ---
+
+## 2026-11-30 12:57:08 CET
+
+ora fai una grafica moderna con animazioni e sfumature
+
+---
+
+## 2026-11-30 12:59:22 CET
+
+come visori abbiamo 1 metaquest 2 e 4 modello 3
+
+---
+
+## 2026-11-30 13:01:40 CET
+
+sptto il
+
+---
+
+## 2026-11-30 13:02:31 CET
+
+puoi fare dei commit automatici e brach nel modo migliore?
+
+---
