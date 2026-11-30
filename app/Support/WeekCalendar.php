@@ -65,4 +65,24 @@ class WeekCalendar
             isCurrentWeek: $weekStart->equalTo($schedule->weekStart()),
         );
     }
+
+    /**
+     * The first slot of this week that can still be booked and has a free headset.
+     *
+     * @return array{date: CarbonImmutable, slot: string, label: string, free: int}|null
+     */
+    public function nextAvailable(): ?array
+    {
+        foreach ($this->days as $day) {
+            foreach ($this->slots as $slot => $times) {
+                $cell = $this->cells[$day->toDateString()][$slot];
+
+                if ($cell['bookable'] && $cell['free'] > 0) {
+                    return ['date' => $day, 'slot' => $slot, 'label' => "{$times['start']}–{$times['end']}", 'free' => $cell['free']];
+                }
+            }
+        }
+
+        return null;
+    }
 }

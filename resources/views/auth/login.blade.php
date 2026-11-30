@@ -6,23 +6,23 @@
             <x-form.input name="email" label="Email della scuola" type="email" required autofocus autocomplete="username" />
             <x-form.input name="password" label="Password" type="password" required autocomplete="current-password" />
 
-            <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-                <input type="checkbox" name="remember" class="size-4">
+            <label class="flex items-center gap-2 text-sm text-ink/60 dark:text-white/60">
+                <input type="checkbox" name="remember" class="size-4 accent-iris">
                 Ricordami
             </label>
 
-            <button type="submit" class="btn-primary">Accedi</button>
+            <button type="submit" class="btn-primary mt-2 py-3 text-base">Accedi</button>
         </form>
 
         @if (config('services.google.enabled'))
-            <div class="my-6 flex items-center gap-3 text-xs text-zinc-400">
-                <span class="h-px grow bg-zinc-200 dark:bg-zinc-800"></span>
+            <div class="my-6 flex items-center gap-3 text-xs text-ink/40 dark:text-white/40">
+                <span class="h-px grow bg-ink/10 dark:bg-white/10"></span>
                 oppure
-                <span class="h-px grow bg-zinc-200 dark:bg-zinc-800"></span>
+                <span class="h-px grow bg-ink/10 dark:bg-white/10"></span>
             </div>
 
             @error('google')
-                <p class="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+                <p class="mb-4 rounded-md border rounded-2xl border-rose-300/60 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-200">
                     {{ $message }}
                 </p>
             @enderror
@@ -38,9 +38,9 @@
             </a>
         @endif
 
-        <p class="mt-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
+        <p class="mt-6 text-center text-sm text-ink/60 dark:text-white/60">
             Non hai un account?
-            <a href="{{ route('register') }}" class="font-medium text-zinc-900 underline dark:text-zinc-100">Registrati</a>
+            <a href="{{ route('register') }}" class="font-semibold text-iris underline-offset-4 hover:underline">Registrati</a>
         </p>
     </x-auth-card>
 </x-layouts.app>

@@ -10,17 +10,17 @@
         @endif
     </form>
 
-    <p class="mt-4 text-sm text-zinc-500">
+    <p class="mt-4 text-sm text-ink/50 dark:text-white/50">
         {{ $date ? 'Prenotazioni del '.\Illuminate\Support\Carbon::parse($date)->translatedFormat('j F Y') : 'Prenotazioni da oggi in avanti' }}
         ({{ $bookings->total() }})
     </p>
 
     @if ($bookings->isEmpty())
-        <div class="card mt-4 p-8 text-center text-zinc-500">Nessuna prenotazione.</div>
+        <div class="card mt-4 p-8 text-center text-ink/50 dark:text-white/50">Nessuna prenotazione.</div>
     @else
         <div class="card mt-4 overflow-x-auto">
             <table class="w-full min-w-[640px] text-sm">
-                <thead class="border-b border-zinc-200 text-left text-zinc-500 dark:border-zinc-800">
+                <thead class="border-b border-ink/10 text-left text-ink/50 dark:text-white/50 dark:border-white/10">
                     <tr>
                         <th class="p-3 font-medium">Giorno</th>
                         <th class="p-3 font-medium">Orario</th>
@@ -29,7 +29,7 @@
                         <th class="p-3"></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
+                <tbody class="divide-y divide-ink/5 dark:divide-white/5">
                     @foreach ($bookings as $booking)
                         <tr>
                             <td class="p-3 capitalize">{{ $booking->date->translatedFormat('D j M') }}</td>
@@ -37,7 +37,7 @@
                             <td class="p-3">{{ $booking->headset->name }}</td>
                             <td class="p-3">
                                 {{ $booking->user->name }}
-                                <span class="block text-xs text-zinc-500">{{ $booking->user->email }}</span>
+                                <span class="block text-xs text-ink/50 dark:text-white/50">{{ $booking->user->email }}</span>
                             </td>
                             <td class="p-3 text-right">
                                 <form method="POST" action="{{ route('bookings.destroy', $booking) }}" onsubmit="return confirm(@js('Annullare la prenotazione di '.$booking->user->name.'?'))">

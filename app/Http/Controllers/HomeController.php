@@ -12,9 +12,16 @@ class HomeController extends Controller
 {
     public function __invoke(Request $request, BookingSchedule $schedule): View
     {
+        $calendar = WeekCalendar::build($schedule, CalendarController::requestedWeek($request), $request->user());
+
+        $thisWeek = $calendar->isCurrentWeek ? $calendar : WeekCalendar::build($schedule);
+        $nextFree = $thisWeek->nextAvailable()
+            ?? WeekCalendar::build($schedule, $schedule->weekStart()->addWeek())->nextAvailable();
+
         return view('home', [
             'headsets' => Headset::active()->orderBy('name')->get(),
-            'calendar' => WeekCalendar::build($schedule, CalendarController::requestedWeek($request), $request->user()),
+            'calendar' => $calendar,
+            'nextFree' => $nextFree,
         ]);
     }
 }

@@ -8,12 +8,12 @@
             <x-form.input name="password" label="Password" type="password" required autocomplete="new-password" />
             <x-form.input name="password_confirmation" label="Conferma password" type="password" required autocomplete="new-password" />
 
-            <button type="submit" class="btn-primary">Registrati</button>
+            <button type="submit" class="btn-primary mt-2 py-3 text-base">Registrati</button>
         </form>
 
-        <p class="mt-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
+        <p class="mt-6 text-center text-sm text-ink/60 dark:text-white/60">
             Hai già un account?
-            <a href="{{ route('login') }}" class="font-medium text-zinc-900 underline dark:text-zinc-100">Accedi</a>
+            <a href="{{ route('login') }}" class="font-semibold text-iris underline-offset-4 hover:underline">Accedi</a>
         </p>
     </x-auth-card>
 </x-layouts.app>

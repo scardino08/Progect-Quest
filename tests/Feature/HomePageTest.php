@@ -20,20 +20,20 @@ class HomePageTest extends TestCase
         $this->travelTo('2026-11-30 10:00:00');
     }
 
-    public function test_home_page_lists_the_five_headsets(): void
+    public function test_home_page_lists_the_labs_headsets(): void
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('Prenota un visore')
-            ->assertSeeInOrder(['Meta Quest 1', 'Meta Quest 2', 'Meta Quest 3', 'Meta Quest 4', 'Meta Quest 5'])
+            ->assertSee('Visori VR per le pause di laboratorio')
+            ->assertSeeInOrder(['Meta Quest 2', 'Meta Quest 3 n. 1', 'Meta Quest 3 n. 2', 'Meta Quest 3 n. 3', 'Meta Quest 3 n. 4'])
             ->assertSee('Accedi per prenotare');
     }
 
     public function test_inactive_headsets_are_not_listed(): void
     {
-        Headset::where('name', 'Meta Quest 3')->update(['is_active' => false]);
+        Headset::where('name', 'Meta Quest 3 n. 2')->update(['is_active' => false]);
 
-        $this->get(route('home'))->assertDontSee('Meta Quest 3')->assertSee('Sono disponibili 4 visori');
+        $this->get(route('home'))->assertDontSee('Meta Quest 3 n. 2')->assertSee('4 Meta Quest per quella pausa');
     }
 
     public function test_home_shows_this_weeks_calendar_to_guests(): void
@@ -49,12 +49,12 @@ class HomePageTest extends TestCase
     public function test_calendar_shows_which_headsets_are_booked_but_not_by_whom(): void
     {
         $user = User::factory()->create(['name' => 'Giulia Verdi']);
-        $headset = Headset::where('name', 'Meta Quest 2')->first();
+        $headset = Headset::where('name', 'Meta Quest 3 n. 1')->first();
         Booking::factory()->for($user)->create(['headset_id' => $headset->id, 'date' => '2026-12-01', 'slot' => '10:45']);
 
         $this->get(route('home'))
             ->assertSee('4 su 5 liberi')
-            ->assertSee('Prenotati: Meta Quest 2')
+            ->assertSee('Prenotati: Meta Quest 3 n. 1')
             ->assertDontSee('Giulia Verdi');
     }
 
@@ -87,5 +87,22 @@ class HomePageTest extends TestCase
     public function test_invalid_week_is_rejected(): void
     {
         $this->get(route('home', ['settimana' => 'ieri']))->assertSessionHasErrors('settimana');
+    }
+
+    public function test_hero_shows_the_next_free_break(): void
+    {
+        // At 10:00 on Monday the next break is 10:45-11:00.
+        $this->get(route('home'))
+            ->assertSee('Prossima pausa libera')
+            ->assertSeeInOrder(['10:45–11:00', 'oggi', '5 su 5']);
+    }
+
+    public function test_hero_skips_full_breaks(): void
+    {
+        foreach (Headset::all() as $headset) {
+            Booking::factory()->create(['headset_id' => $headset->id, 'date' => '2026-11-30', 'slot' => '10:45']);
+        }
+
+        $this->get(route('home'))->assertSeeInOrder(['Prossima pausa libera', '11:45–12:00']);
     }
 }

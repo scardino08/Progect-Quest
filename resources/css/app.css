@@ -4,30 +4,113 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-display: 'Unbounded', 'Figtree', ui-sans-serif, system-ui, sans-serif;
+
+    /* Lens coating: the iridescent hues of a VR lens. */
+    --color-iris: #7c5cff;
+    --color-lumen: #22d3ee;
+    --color-flare: #f472b6;
+
+    /* Base. */
+    --color-night: #0e1030;
+    --color-mist: #f5f6fb;
+    --color-ink: #16183a;
+
+    --animate-lens: lens-spin 14s linear infinite;
+    --animate-rise: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    --animate-pop: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+    @keyframes lens-spin {
+        to {
+            transform: rotate(1turn);
+        }
+    }
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(24px) scale(0.97);
+        }
+    }
+
+    @keyframes pop {
+        from {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+    }
+}
+
+@layer base {
+    body {
+        background-color: var(--color-mist);
+        background-image:
+            radial-gradient(60rem 40rem at 10% -10%, color-mix(in oklab, var(--color-iris) 16%, transparent), transparent 70%),
+            radial-gradient(50rem 30rem at 100% 0%, color-mix(in oklab, var(--color-lumen) 14%, transparent), transparent 70%),
+            radial-gradient(40rem 30rem at 50% 110%, color-mix(in oklab, var(--color-flare) 10%, transparent), transparent 70%);
+        background-attachment: fixed;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        body {
+            background-color: var(--color-night);
+            background-image:
+                radial-gradient(60rem 40rem at 10% -10%, color-mix(in oklab, var(--color-iris) 30%, transparent), transparent 70%),
+                radial-gradient(50rem 30rem at 100% 0%, color-mix(in oklab, var(--color-lumen) 18%, transparent), transparent 70%),
+                radial-gradient(40rem 30rem at 50% 110%, color-mix(in oklab, var(--color-flare) 16%, transparent), transparent 70%);
+        }
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-iris);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+/* Iridescent gradient used for the brand, primary actions and highlights. */
+@utility bg-lens {
+    background-image: linear-gradient(120deg, var(--color-iris), var(--color-lumen) 55%, var(--color-flare));
+}
+
+@utility text-lens {
+    background-image: linear-gradient(120deg, var(--color-iris), var(--color-lumen) 55%, var(--color-flare));
+    background-clip: text;
+    color: transparent;
 }
 
 @utility btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility btn-primary {
-    @apply btn bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300;
+    @apply btn bg-lens bg-[length:200%_100%] bg-left text-white shadow-[0_8px_24px_-8px_var(--color-iris)] hover:bg-right hover:shadow-[0_10px_30px_-6px_var(--color-iris)] active:scale-[0.98];
+    transition-property: background-position, box-shadow, transform;
+    transition-duration: 400ms, 200ms, 100ms;
 }
 
 @utility btn-secondary {
-    @apply btn border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700;
+    @apply btn border border-ink/10 bg-white/70 text-ink backdrop-blur hover:border-iris/40 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:border-iris/50 dark:hover:bg-white/10;
 }
 
 @utility btn-danger {
-    @apply btn border border-red-300 bg-white text-red-700 hover:bg-red-50 dark:border-red-900 dark:bg-zinc-900 dark:text-red-400 dark:hover:bg-red-950;
+    @apply btn border border-rose-300/70 bg-white/70 text-rose-600 hover:bg-rose-50 dark:border-rose-400/30 dark:bg-white/5 dark:text-rose-300 dark:hover:bg-rose-500/10;
 }
 
 @utility card {
-    @apply rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900;
+    @apply rounded-3xl border border-white/70 bg-white/65 shadow-[0_20px_50px_-30px_rgb(22_24_58/0.35)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none;
 }
 
 @utility input {
-    @apply rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-zinc-400 dark:border-zinc-700 dark:bg-zinc-900;
+    @apply rounded-xl border border-ink/10 bg-white/80 px-3.5 py-2.5 text-sm text-ink transition outline-none placeholder:text-ink/40 focus:border-iris focus:ring-4 focus:ring-iris/15 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-white/30;
 }

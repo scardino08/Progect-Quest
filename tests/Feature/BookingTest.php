@@ -130,9 +130,10 @@ class BookingTest extends TestCase
         $this->actingAs($this->user)
             ->get(route('bookings.index'))
             ->assertOk()
-            ->assertSee('martedì 1 dicembre')
-            ->assertDontSee('27 novembre')
-            ->assertDontSee('2 dicembre');
+            ->assertSee('datetime="2026-12-01"', false)
+            ->assertSee('pausa 10:45–11:00')
+            ->assertDontSee('datetime="2026-11-27"', false)
+            ->assertDontSee('datetime="2026-12-02"', false);
     }
 
     public function test_user_can_cancel_an_upcoming_booking(): void

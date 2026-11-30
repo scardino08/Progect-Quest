@@ -1,8 +1,10 @@
 @props(['title'])
 
-<div class="mx-auto w-full max-w-sm px-4 py-16">
-    <div class="rounded-lg border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <h1 class="text-xl font-semibold">{{ $title }}</h1>
+<div class="mx-auto w-full max-w-md px-4 py-16">
+    <div class="card animate-rise relative overflow-hidden p-8">
+        <div class="bg-lens absolute inset-x-0 top-0 h-1" aria-hidden="true"></div>
+        <x-logo class="h-8 w-auto" />
+        <h1 class="font-display mt-6 text-2xl font-bold tracking-tight">{{ $title }}</h1>
         <div class="mt-6">
             {{ $slot }}
         </div>
