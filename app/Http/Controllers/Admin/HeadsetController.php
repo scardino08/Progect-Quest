@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Headset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class HeadsetController extends Controller
@@ -32,17 +33,23 @@ class HeadsetController extends Controller
     }
 
     /**
-     * @return array{name: string, notes: ?string, is_active: bool}
+     * @return array{name: string, model: ?string, notes: ?string, is_active: bool}
      */
     protected function validated(Request $request): array
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
+            'model' => ['nullable', 'string', Rule::in(array_keys(Headset::models()))],
             'notes' => ['nullable', 'string', 'max:255'],
         ], [
             'name.required' => 'Inserisci il nome del visore.',
         ]);
 
-        return [...$validated, 'notes' => $validated['notes'] ?? null, 'is_active' => $request->boolean('is_active')];
+        return [
+            ...$validated,
+            'model' => $validated['model'] ?? null,
+            'notes' => $validated['notes'] ?? null,
+            'is_active' => $request->boolean('is_active'),
+        ];
     }
 }

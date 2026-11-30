@@ -79,11 +79,12 @@ class AdminTest extends TestCase
         $headset = Headset::first();
 
         $this->actingAs($this->admin)
-            ->put(route('admin.headsets.update', $headset), ['name' => 'Quest Aula 1', 'notes' => 'In riparazione'])
+            ->put(route('admin.headsets.update', $headset), ['name' => 'Quest Aula 1', 'model' => 'quest-2', 'notes' => 'In riparazione'])
             ->assertSessionHas('status');
 
         $headset->refresh();
         $this->assertSame('Quest Aula 1', $headset->name);
+        $this->assertSame('quest-2', $headset->model);
         $this->assertSame('In riparazione', $headset->notes);
         $this->assertFalse($headset->is_active);
     }
@@ -91,10 +92,25 @@ class AdminTest extends TestCase
     public function test_admin_can_add_a_headset(): void
     {
         $this->actingAs($this->admin)
-            ->post(route('admin.headsets.store'), ['name' => 'Meta Quest 6', 'is_active' => 1])
+            ->post(route('admin.headsets.store'), ['name' => 'Meta Quest 3 n. 5', 'model' => 'quest-3', 'is_active' => 1])
             ->assertSessionHas('status', 'Visore aggiunto.');
 
-        $this->assertDatabaseHas('headsets', ['name' => 'Meta Quest 6', 'is_active' => true]);
+        $this->assertDatabaseHas('headsets', ['name' => 'Meta Quest 3 n. 5', 'model' => 'quest-3', 'is_active' => true]);
+    }
+
+    public function test_headset_model_must_be_a_known_model(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.headsets.store'), ['name' => 'Visore strano', 'model' => 'quest-99'])
+            ->assertSessionHasErrors('model');
+    }
+
+    public function test_seeded_headsets_have_their_model(): void
+    {
+        $this->assertSame(
+            ['Meta Quest 2' => 'quest-2', 'Meta Quest 3 n. 1' => 'quest-3', 'Meta Quest 3 n. 2' => 'quest-3', 'Meta Quest 3 n. 3' => 'quest-3', 'Meta Quest 3 n. 4' => 'quest-3'],
+            Headset::orderBy('name')->pluck('model', 'name')->all(),
+        );
     }
 
     public function test_headset_name_is_required(): void

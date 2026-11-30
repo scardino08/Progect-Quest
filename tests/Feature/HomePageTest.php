@@ -20,20 +20,43 @@ class HomePageTest extends TestCase
         $this->travelTo('2026-11-30 10:00:00');
     }
 
-    public function test_home_page_lists_the_labs_headsets(): void
+    public function test_home_page_shows_a_button_for_each_headset_model(): void
     {
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Visori VR per le pause di laboratorio')
-            ->assertSeeInOrder(['Meta Quest 2', 'Meta Quest 3 n. 1', 'Meta Quest 3 n. 2', 'Meta Quest 3 n. 3', 'Meta Quest 3 n. 4'])
+            ->assertSee('data-open-dialog="modello-quest-2"', false)
+            ->assertSee('data-open-dialog="modello-quest-3"', false)
+            ->assertSeeInOrder(['Meta Quest 2', '1 visore nel laboratorio', 'Meta Quest 3', '4 visori nel laboratorio'])
             ->assertSee('Accedi per prenotare');
     }
 
-    public function test_inactive_headsets_are_not_listed(): void
+    public function test_each_model_has_a_dialog_with_3d_preview_and_description(): void
+    {
+        $this->get(route('home'))
+            ->assertSee('<dialog id="modello-quest-3"', false)
+            ->assertSee('data-headset-viewer="quest-3"', false)
+            ->assertSee('Lenti pancake, più sottili e nitide')
+            ->assertSee('data-headset-viewer="quest-2"', false)
+            ->assertSee('Controller Touch con anello di tracciamento');
+    }
+
+    public function test_inactive_headsets_are_not_counted(): void
     {
         Headset::where('name', 'Meta Quest 3 n. 2')->update(['is_active' => false]);
 
-        $this->get(route('home'))->assertDontSee('Meta Quest 3 n. 2')->assertSee('4 Meta Quest per quella pausa');
+        $this->get(route('home'))
+            ->assertSee('3 visori nel laboratorio')
+            ->assertSee('4 Meta Quest per quella pausa');
+    }
+
+    public function test_models_without_active_headsets_are_hidden(): void
+    {
+        Headset::where('model', 'quest-2')->update(['is_active' => false]);
+
+        $this->get(route('home'))
+            ->assertDontSee('data-open-dialog="modello-quest-2"', false)
+            ->assertSee('data-open-dialog="modello-quest-3"', false);
     }
 
     public function test_home_shows_this_weeks_calendar_to_guests(): void

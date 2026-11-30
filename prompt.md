@@ -170,3 +170,9 @@ si mandali su github
 lo puoi fare te?
 
 ---
+
+## 2026-11-30 13:08:15 CET
+
+sui visori metti 2 bottoni con i modelli che abbiamo e in base a quello che premi ti apre un piccolo menù dove mostra un modello 3d con sotto una piccola descrizione
+
+---

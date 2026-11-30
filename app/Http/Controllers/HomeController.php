@@ -18,8 +18,13 @@ class HomeController extends Controller
         $nextFree = $thisWeek->nextAvailable()
             ?? WeekCalendar::build($schedule, $schedule->weekStart()->addWeek())->nextAvailable();
 
+        $headsets = Headset::active()->orderBy('name')->get();
+
         return view('home', [
-            'headsets' => Headset::active()->orderBy('name')->get(),
+            'headsets' => $headsets,
+            'models' => collect(Headset::models())
+                ->map(fn (array $model, string $key) => [...$model, 'key' => $key, 'count' => $headsets->where('model', $key)->count()])
+                ->filter(fn (array $model) => $model['count'] > 0),
             'calendar' => $calendar,
             'nextFree' => $nextFree,
         ]);

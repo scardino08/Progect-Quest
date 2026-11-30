@@ -8,6 +8,15 @@
                     <span class="text-ink/50 dark:text-white/50">Nome</span>
                     <input name="name" value="{{ $headset->name }}" required maxlength="100" class="input">
                 </label>
+                <label class="flex flex-col gap-1 text-sm">
+                    <span class="text-ink/50 dark:text-white/50">Modello</span>
+                    <select name="model" class="input">
+                        <option value="">Non indicato</option>
+                        @foreach (\App\Models\Headset::models() as $key => $model)
+                            <option value="{{ $key }}" @selected($headset->model === $key)>{{ $model['name'] }}</option>
+                        @endforeach
+                    </select>
+                </label>
                 <label class="flex grow flex-col gap-1 text-sm">
                     <span class="text-ink/50 dark:text-white/50">Note</span>
                     <input name="notes" value="{{ $headset->notes }}" maxlength="255" placeholder="Es. controller destro da sostituire" class="input">
@@ -32,7 +41,16 @@
         @csrf
         <label class="flex flex-col gap-1 text-sm">
             <span class="text-ink/50 dark:text-white/50">Nome</span>
-            <input name="name" required maxlength="100" placeholder="Meta Quest 6" class="input">
+            <input name="name" required maxlength="100" placeholder="Meta Quest 3 n. 5" class="input">
+        </label>
+        <label class="flex flex-col gap-1 text-sm">
+            <span class="text-ink/50 dark:text-white/50">Modello</span>
+            <select name="model" class="input">
+                <option value="">Non indicato</option>
+                @foreach (\App\Models\Headset::models() as $key => $model)
+                    <option value="{{ $key }}" @selected('quest-3' === $key)>{{ $model['name'] }}</option>
+                @endforeach
+            </select>
         </label>
         <label class="flex grow flex-col gap-1 text-sm">
             <span class="text-ink/50 dark:text-white/50">Note</span>
