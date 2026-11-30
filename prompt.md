@@ -1,0 +1,136 @@
+# Registro dei prompt
+
+## 2026-11-30 11:13:33 CET
+
+Chiedete all'agente di scrivere nel CLAUDE.md la
+regola di copiare in prompt.md ogni vostro prompt parola per parola, con data e ora,
+in ordine cronologico. Anche i prompt che usate per configurare l'ambiente vanno
+registrati.
+
+---
+
+## 2026-11-30 11:15:44 CET
+
+installare quello che serve in WSL
+(PHP, Composer, Node, ecc.) e a creare il progetto Laravel con Tailwind.
+
+---
+
+## 2026-11-30 11:23:31 CET
+
+/plugin install claude-md-management@claude-plugins-official
+
+---
+
+## 2026-11-30 11:23:31 CET
+
+/plugin install
+
+frontend-design@claude-
+plugins-official
+
+---
+
+## 2026-11-30 11:32:51 CET
+
+/plugin install
+
+claude-md-management@claude-
+plugins-official
+
+---
+
+## 2026-11-30 11:33:16 CET
+
+/plugin install
+
+frontend-design@claude-
+plugins-official
+
+---
+
+## 2026-11-30 11:36:35 CET
+
+composer require
+laravel/boost --dev
+
+---
+
+## 2026-11-30 11:37:09 CET
+
+php
+artisan boost:install
+
+---
+
+## 2026-11-30 12:26:55 CET
+
+devo fare un sito per prenotare l'utilizzo di 5 metaquest parti da una home page neutra
+
+---
+
+## 2026-11-30 12:31:53 CET
+
+fammi vedere
+
+---
+
+## 2026-11-30 12:32:26 CET
+
+metti l'accesso
+
+---
+
+## 2026-11-30 12:33:54 CET
+
+solo la mail della scuola
+
+---
+
+## 2026-11-30 12:36:01 CET
+
+fai che laccesso lo fai con google
+
+---
+
+## 2026-11-30 12:38:24 CET
+
+aggiungi un calendario e fai anche una zona per l'amministratore
+
+---
+
+## 2026-11-30 12:44:34 CET
+
+[immagine allegata: schermata Google "Accesso bloccato: errore di autorizzazione – Missing required parameter: client_id – Errore 400: invalid_request"] mi da questo errore
+
+---
+
+## 2026-11-30 12:45:52 CET
+
+togli per ora l'accesso con google
+
+---
+
+## 2026-11-30 12:47:47 CET
+
+metti un calendario nella home page dove si vedono le prenotazione
+
+---
+
+## 2026-11-30 12:49:35 CET
+
+metti nel calendario
+
+---
+
+## 2026-11-30 12:50:35 CET
+
+sistema il calendario che le pause le facciamo ogni ora durante laboratorio e durano 15 minuti
+
+---
+
+## 2026-11-30 12:52:30 CET
+
+nella pausa vanno le prenotazioni
+
+---

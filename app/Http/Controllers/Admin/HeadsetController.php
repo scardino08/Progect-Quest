@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Headset;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class HeadsetController extends Controller
+{
+    public function index(): View
+    {
+        return view('admin.headsets', [
+            'headsets' => Headset::query()->withCount(['bookings' => fn ($query) => $query->upcoming()])->orderBy('name')->get(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        Headset::create($this->validated($request));
+
+        return back()->with('status', 'Visore aggiunto.');
+    }
+
+    public function update(Request $request, Headset $headset): RedirectResponse
+    {
+        $headset->update($this->validated($request));
+
+        return back()->with('status', "{$headset->name} aggiornato.");
+    }
+
+    /**
+     * @return array{name: string, notes: ?string, is_active: bool}
+     */
+    protected function validated(Request $request): array
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'notes' => ['nullable', 'string', 'max:255'],
+        ], [
+            'name.required' => 'Inserisci il nome del visore.',
+        ]);
+
+        return [...$validated, 'notes' => $validated['notes'] ?? null, 'is_active' => $request->boolean('is_active')];
+    }
+}
