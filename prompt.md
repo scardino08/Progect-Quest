@@ -323,3 +323,8 @@ fai il test su http://127.0.0.1:8000/
 nell'admin metti orari casuali e fai prenotare gli utenti
 
 ---
+## 2026-12-01 10:55:35 CET
+
+metti proget quest non prenota quest
+
+---
