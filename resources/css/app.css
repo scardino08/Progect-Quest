@@ -53,6 +53,7 @@
 
 @layer base {
     :root {
+        color-scheme: light;
         --grid-line: rgb(0 0 0 / 0.06);
         --grid-size: 24px;
         --cover: #000000;
@@ -65,6 +66,7 @@
 
     @media (prefers-color-scheme: dark) {
         :root {
+            color-scheme: dark;
             --color-iris: #ffd400;
             --color-lumen: #7fe0a4;
             --color-flare: #ffd400;
@@ -201,6 +203,63 @@
     background-color: var(--color-marker);
     box-shadow: 0 10px 18px -12px rgb(26 34 51 / 0.45);
     transform: rotate(-1.5deg);
+}
+
+/*
+ * Drop-down menus: a black tab with a yellow arrow on the right (yellow
+ * with a black arrow on dark pages), and the list in the page colours.
+ * Unlayered so it wins over the input utility.
+ */
+select.input {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 3.25rem;
+    font-weight: 700;
+    border-width: 2px;
+    border-color: #000000;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23ffd400' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E"),
+        linear-gradient(#000000, #000000);
+    background-repeat: no-repeat;
+    background-size: 1rem, 2.25rem 100%;
+    background-position: right 0.625rem center, right center;
+}
+
+select.input:hover {
+    background-color: color-mix(in oklab, var(--color-marker) 18%, var(--sheet));
+}
+
+select.input option {
+    background-color: #ffffff;
+    color: #000000;
+    font-weight: 700;
+}
+
+select.input option:checked {
+    background-color: var(--color-marker);
+}
+
+@media (prefers-color-scheme: dark) {
+    select.input {
+        border-color: var(--color-marker);
+        background-image:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E"),
+            linear-gradient(#ffd400, #ffd400);
+    }
+
+    select.input:hover {
+        background-color: rgb(255 212 0 / 0.08);
+    }
+
+    select.input option {
+        background-color: #111111;
+        color: #f7f7f2;
+    }
+
+    select.input option:checked {
+        background-color: #ffd400;
+        color: #000000;
+    }
 }
 
 /* Games page: genre chips and cards that tilt towards the pointer. */
