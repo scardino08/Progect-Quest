@@ -135,11 +135,14 @@ class HomeLoanTest extends TestCase
         $during = BreakSession::factory()->create(['school_class_id' => $this->ifts->id, 'date' => '2026-12-02']);
         $after = BreakSession::factory()->create(['school_class_id' => $this->ifts->id, 'date' => '2026-12-03']);
 
-        $this->actingAs($this->user)
-            ->post(route('bookings.store', $during), ['quantity' => 2])
-            ->assertSessionHasErrors(['quantity' => 'In questa pausa è libero solo 1 visore.']);
+        $this->actingAs($this->user)->post(route('bookings.store', $during))->assertSessionHasNoErrors();
+        $this->assertSame(Headset::orderBy('name')->skip(4)->value('id'), $this->user->bookings()->sole()->headset_id);
 
-        $this->actingAs($this->user)->post(route('bookings.store', $after), ['quantity' => 5])->assertSessionHasNoErrors();
+        $this->actingAs(User::factory()->create())
+            ->post(route('bookings.store', $during))
+            ->assertSessionHasErrors(['booking' => 'In questa pausa non ci sono più visori liberi.']);
+
+        $this->actingAs(User::factory()->create())->post(route('bookings.store', $after))->assertSessionHasNoErrors();
     }
 
     public function test_my_bookings_lists_my_loans(): void

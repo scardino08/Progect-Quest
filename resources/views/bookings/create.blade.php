@@ -15,38 +15,27 @@
             <form method="POST" action="{{ route('bookings.store', $session) }}" class="p-6">
                 @csrf
 
-                @if ($free === 0)
+                @if ($dayLimit)
+                    <p class="text-ink/70 dark:text-white/70">{{ $dayLimit }}</p>
+                @elseif ($free === 0)
                     <p class="text-ink/70 dark:text-white/70">In questa pausa non ci sono più visori liberi. Scegline un'altra.</p>
                 @else
-                    <fieldset>
-                        <legend class="font-semibold">Quanti visori ti servono?</legend>
-                        <p class="mt-1 text-sm text-ink/60 dark:text-white/60">
-                            Liberi: {{ $free }} su {{ $total }}. I visori ti vengono assegnati a caso tra quelli liberi.
-                        </p>
-                        <div class="mt-4 flex flex-wrap gap-2.5">
-                            @for ($quantity = 1; $quantity <= $free; $quantity++)
-                                <label class="cursor-pointer">
-                                    <input type="radio" name="quantity" value="{{ $quantity }}" class="peer sr-only"
-                                           @checked((int) old('quantity', 1) === $quantity)>
-                                    <span class="font-display flex size-14 items-center justify-center rounded-2xl border border-ink/10 bg-white/60 text-xl font-bold transition duration-200 peer-checked:border-ink peer-checked:bg-marker peer-checked:text-[#000] dark:peer-checked:border-marker peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-iris hover:border-iris/50 dark:border-white/10 dark:bg-white/5">
-                                        {{ $quantity }}
-                                    </span>
-                                </label>
-                            @endfor
-                        </div>
-                    </fieldset>
+                    <p class="font-semibold">Ti viene assegnato 1 visore a caso tra i {{ $free }} liberi (su {{ $total }}).</p>
+                    <p class="mt-1 text-sm text-ink/60 dark:text-white/60">
+                        Per dividere i visori in modo giusto, ogni studente ne prenota uno per sé, in una sola pausa al giorno.
+                    </p>
                 @endif
 
                 @if ($errors->any())
-                    <div class="animate-pop mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:bg-rose-400/10 dark:text-rose-200">
+                    <div class="animate-pop mt-4 rounded-md border-l-4 border-rose-600 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:bg-rose-400/10 dark:text-rose-200">
                         @foreach ($errors->all() as $error)
                             <p>{{ $error }}</p>
                         @endforeach
                     </div>
                 @endif
 
-                @if ($free > 0)
-                    <button type="submit" class="btn-primary mt-6 w-full py-3 text-base">Prenota</button>
+                @if ($free > 0 && ! $dayLimit)
+                    <button type="submit" class="btn-primary mt-6 w-full py-3 text-base">Prenota il visore</button>
                 @endif
             </form>
         </div>

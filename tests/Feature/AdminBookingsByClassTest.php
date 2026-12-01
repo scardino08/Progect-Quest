@@ -96,7 +96,10 @@ class AdminBookingsByClassTest extends TestCase
 
         $session = BreakSession::factory()->create(['school_class_id' => $this->ifts->id, 'date' => '2026-12-01', 'start' => '12:00', 'end' => '12:15']);
         // Back from home: all five headsets are free for a break that day.
-        $this->actingAs(User::factory()->create())->post(route('bookings.store', $session), ['quantity' => 5])->assertSessionHasNoErrors();
+        foreach (range(1, 5) as $student) {
+            $this->actingAs(User::factory()->create())->post(route('bookings.store', $session))->assertSessionHasNoErrors();
+        }
+        $this->assertSame(5, $session->bookings()->distinct()->count('headset_id'));
     }
 
     public function test_admin_can_cancel_any_loan(): void

@@ -15,7 +15,7 @@ use Illuminate\Support\Collection;
 class BreakBoard
 {
     /**
-     * @param  Collection<int, array{session: BreakSession, free: int, mine: int, booked: array<int, string>, bookers: array<int, array{name: string, headsets: array<int, string>}>}>  $items
+     * @param  Collection<int, array{session: BreakSession, free: int, mine: int, dayBooked: bool, booked: array<int, string>, bookers: array<int, array{name: string, headsets: array<int, string>}>}>  $items
      */
     public function __construct(
         public readonly Collection $items,
@@ -56,6 +56,8 @@ class BreakBoard
                 'session' => $session,
                 'free' => $headsets->count() - $taken->count(),
                 'mine' => $user ? $taken->where('user_id', $user->id)->count() : 0,
+                // The user already has a break that day (one break per day each).
+                'dayBooked' => $user && $bookings->get($session->date->toDateString(), collect())->contains('user_id', $user->id),
                 'booked' => $headsets->only($taken->pluck('headset_id'))->values()->all(),
                 'bookers' => $showsBookers ? self::bookers($taken, $headsets) : [],
             ];
@@ -67,7 +69,7 @@ class BreakBoard
     /**
      * The first break that still has a free headset.
      *
-     * @return array{session: BreakSession, free: int, mine: int, booked: array<int, string>, bookers: array<int, array{name: string, headsets: array<int, string>}>}|null
+     * @return array{session: BreakSession, free: int, mine: int, dayBooked: bool, booked: array<int, string>, bookers: array<int, array{name: string, headsets: array<int, string>}>}|null
      */
     public function nextAvailable(): ?array
     {

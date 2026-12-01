@@ -368,3 +368,8 @@ nella amministrazione voglio vedere che utenti si registrano e prenotano e quali
 alloar l'amministratore prenota la pausa e invece lo studente prenota il vr
 
 ---
+## 2026-12-01 14:03:57 CET
+
+fai in modo che le prenotzinoi siamo eque per tutti
+
+---

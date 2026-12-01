@@ -23,7 +23,7 @@ class BookingController extends Controller
         ]);
     }
 
-    public function create(BreakSession $breakSession): View|RedirectResponse
+    public function create(Request $request, BreakSession $breakSession): View|RedirectResponse
     {
         if ($breakSession->hasStarted()) {
             return redirect()->route('breaks.index')->with('error', 'Questa pausa è già iniziata.');
@@ -31,55 +31,54 @@ class BookingController extends Controller
 
         return view('bookings.create', [
             'session' => $breakSession->load('schoolClass'),
+            'dayLimit' => StoreBookingRequest::dayLimitMessage($request->user(), $breakSession),
             'free' => Headset::query()->freeAt($breakSession->date, $breakSession->start, $breakSession->end)->count(),
             'total' => Headset::active()->count(),
         ]);
     }
 
     /**
-     * Book the requested number of headsets for the break, picking them at
-     * random among the ones still free.
+     * Book one headset for the student, picked at random among the free ones.
      */
     public function store(StoreBookingRequest $request, BreakSession $breakSession): RedirectResponse
     {
         try {
-            $headsets = DB::transaction(function () use ($request, $breakSession) {
-                $headsets = Headset::query()
+            $result = DB::transaction(function () use ($request, $breakSession) {
+                // Checked again here so that a double click cannot book twice.
+                if ($message = StoreBookingRequest::dayLimitMessage($request->user(), $breakSession)) {
+                    return $message;
+                }
+
+                $headset = Headset::query()
                     ->freeAt($breakSession->date, $breakSession->start, $breakSession->end)
                     ->inRandomOrder()
-                    ->limit($request->quantity())
-                    ->get();
+                    ->first();
 
-                if ($headsets->count() < $request->quantity()) {
-                    return null;
+                if (! $headset) {
+                    return 'Nel frattempo qualcun altro ha prenotato l\'ultimo visore.';
                 }
 
-                foreach ($headsets as $headset) {
-                    Booking::create([
-                        'user_id' => $request->user()->id,
-                        'school_class_id' => $breakSession->school_class_id,
-                        'break_session_id' => $breakSession->id,
-                        'headset_id' => $headset->id,
-                        'date' => $breakSession->date,
-                        'slot' => $breakSession->start,
-                        'end' => $breakSession->end,
-                    ]);
-                }
+                Booking::create([
+                    'user_id' => $request->user()->id,
+                    'school_class_id' => $breakSession->school_class_id,
+                    'break_session_id' => $breakSession->id,
+                    'headset_id' => $headset->id,
+                    'date' => $breakSession->date,
+                    'slot' => $breakSession->start,
+                    'end' => $breakSession->end,
+                ]);
 
-                return $headsets->sortBy('name')->values();
+                return $headset;
             });
         } catch (UniqueConstraintViolationException) {
-            $headsets = null;
+            $result = 'Nel frattempo qualcun altro ha prenotato: riprova.';
         }
 
-        if ($headsets === null) {
-            return back()->withErrors(['quantity' => 'Nel frattempo qualcun altro ha prenotato: riprova.']);
+        if (is_string($result)) {
+            return back()->withErrors(['booking' => $result]);
         }
 
-        $names = $headsets->pluck('name')->join(', ', ' e ');
-
-        return redirect()->route('bookings.index')
-            ->with('status', $headsets->count() === 1 ? "Ti è stato assegnato il {$names}." : "Ti sono stati assegnati {$names}.");
+        return redirect()->route('bookings.index')->with('status', "Ti è stato assegnato il {$result->name}.");
     }
 
     public function destroy(Booking $booking): RedirectResponse

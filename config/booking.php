@@ -25,4 +25,16 @@ return [
 
     'max_loan_days' => (int) env('BOOKING_MAX_LOAN_DAYS', 7),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Fair Booking
+    |--------------------------------------------------------------------------
+    |
+    | To share the five headsets fairly, a student books one headset for
+    | themselves, in at most one break per day.
+    |
+    */
+
+    'breaks_per_day' => 1,
+
 ];

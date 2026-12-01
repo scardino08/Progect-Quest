@@ -66,7 +66,7 @@
 
                         <div class="mt-auto flex flex-wrap items-center justify-between gap-2">
                             @if ($item['mine'] && ! $admin)
-                                <span class="text-sm font-semibold text-flare">Ne hai {{ $item['mine'] }}</span>
+                                <span class="text-sm font-semibold text-flare">{{ $item['mine'] === 1 ? 'Hai il tuo visore' : 'Hai '.$item['mine'].' visori' }}</span>
                             @else
                                 <span></span>
                             @endif
@@ -81,7 +81,11 @@
                             @elseif ($open)
                                 @auth
                                     @can('book-headsets')
-                                        <a href="{{ route('bookings.create', $session) }}" class="btn-primary py-2">Prenota un visore</a>
+                                        @if ($item['dayBooked'] && ! $item['mine'])
+                                            <span class="text-xs text-ink/55 dark:text-white/55">Hai già una pausa questo giorno</span>
+                                        @elseif (! $item['mine'])
+                                            <a href="{{ route('bookings.create', $session) }}" class="btn-primary py-2">Prenota un visore</a>
+                                        @endif
                                     @endcan
                                 @else
                                     <a href="{{ route('login') }}" class="btn-secondary py-2">Accedi per prenotare</a>

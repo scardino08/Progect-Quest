@@ -44,7 +44,7 @@ class AdminBooksBreaksStudentsBookHeadsetsTest extends TestCase
         $message = 'Gli amministratori prenotano le pause: i visori li prenotano gli studenti.';
 
         $this->actingAs($admin)->get(route('bookings.create', $this->session))->assertForbidden()->assertSee($message);
-        $this->actingAs($admin)->post(route('bookings.store', $this->session), ['quantity' => 1])->assertForbidden();
+        $this->actingAs($admin)->post(route('bookings.store', $this->session))->assertForbidden();
         $this->actingAs($admin)->get(route('bookings.index'))->assertForbidden();
         $this->actingAs($admin)->get(route('loans.create'))->assertForbidden();
         $this->actingAs($admin)->post(route('loans.store'), ['classe' => $this->session->school_class_id, 'start_date' => '2026-12-01', 'end_date' => '2026-12-01'])->assertForbidden();
@@ -75,9 +75,9 @@ class AdminBooksBreaksStudentsBookHeadsetsTest extends TestCase
             ->assertSee('Le mie prenotazioni');
 
         $this->actingAs($student)
-            ->post(route('bookings.store', $this->session), ['quantity' => 2])
+            ->post(route('bookings.store', $this->session))
             ->assertSessionHasNoErrors();
 
-        $this->assertSame(2, $this->session->bookings()->count());
+        $this->assertSame(1, $this->session->bookings()->count());
     }
 }
