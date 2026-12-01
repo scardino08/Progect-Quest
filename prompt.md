@@ -302,3 +302,9 @@ le due palle in alto toglile e metti un modello 3d del visore
 metti 2 controller
 
 ---
+
+## 2026-12-01 10:44:29 CET
+
+se ti do un modello 3d in zip lo pupoi mettere?
+
+---
