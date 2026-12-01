@@ -51,7 +51,8 @@ class AdminDashboardTest extends TestCase
         $this->assertSame(3, $stats['upcoming']);
         $this->assertSame(4, $stats['headsets']);
         $this->assertSame(5, $stats['headsetsTotal']);
-        $this->assertSame(5, $stats['users']);
+        // The four people who booked are students; the admin is not counted.
+        $this->assertSame(4, $stats['students']);
     }
 
     public function test_dashboard_lists_todays_bookings_by_break(): void

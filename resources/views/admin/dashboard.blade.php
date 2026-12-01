@@ -6,7 +6,7 @@
             ['value' => $stats['upcoming'], 'label' => 'prenotazioni in programma'],
             ['value' => $stats['atHome'], 'label' => 'visori a casa oggi'],
             ['value' => $stats['headsets'].' su '.$stats['headsetsTotal'], 'label' => 'visori prenotabili'],
-            ['value' => $stats['users'], 'label' => 'utenti registrati'],
+            ['value' => $stats['students'], 'label' => 'studenti registrati'],
         ];
     @endphp
 

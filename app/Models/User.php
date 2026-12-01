@@ -6,10 +6,12 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 #[Fillable(['name', 'email', 'google_id', 'avatar', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -55,6 +57,34 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->is_admin || $this->isConfiguredAdmin();
+    }
+
+    /**
+     * The two kinds of users: the administrator books the breaks, the
+     * student books the headsets.
+     */
+    public function roleLabel(): string
+    {
+        return $this->isAdmin() ? 'Amministratore' : 'Studente';
+    }
+
+    /**
+     * Only the administrators (marked in the database or in ADMIN_EMAILS).
+     */
+    public function scopeAdmins(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->where('is_admin', true)
+            ->when(config('auth.admin_emails'), fn (Builder $query, array $emails) => $query->orWhereIn(DB::raw('lower(email)'), $emails)));
+    }
+
+    /**
+     * Only the students: everyone who is not an administrator.
+     */
+    public function scopeStudents(Builder $query): void
+    {
+        $query->where('is_admin', false)
+            ->when(config('auth.admin_emails'), fn (Builder $query, array $emails) => $query->whereNotIn(DB::raw('lower(email)'), $emails));
     }
 
     /**

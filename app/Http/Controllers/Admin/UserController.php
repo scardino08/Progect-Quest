@@ -26,6 +26,17 @@ class UserController extends Controller
     ];
 
     /**
+     * The two kinds of users, used to filter the list.
+     *
+     * @var array<string, string>
+     */
+    public const ROLES = [
+        'tutti' => 'Tutti',
+        'studenti' => 'Studenti',
+        'amministratori' => 'Amministratori',
+    ];
+
+    /**
      * Who registered, how much they book and which Quest they use.
      */
     public function index(Request $request): View
@@ -34,6 +45,10 @@ class UserController extends Controller
             ? $request->string('ordine')->toString()
             : 'recenti';
 
+        $role = array_key_exists($request->string('ruolo')->toString(), self::ROLES)
+            ? $request->string('ruolo')->toString()
+            : 'tutti';
+
         $users = User::query()
             ->withCount([
                 'bookings',
@@ -41,6 +56,8 @@ class UserController extends Controller
                 'homeLoans',
             ])
             ->withMax('bookings as last_booking_date', 'date')
+            ->when($role === 'studenti', fn ($query) => $query->students())
+            ->when($role === 'amministratori', fn ($query) => $query->admins())
             ->when($order === 'recenti', fn ($query) => $query->latest()->orderByDesc('id'))
             ->when($order === 'prenotazioni', fn ($query) => $query->orderByDesc('bookings_count')->orderBy('name'))
             ->when($order === 'nome', fn ($query) => $query->orderBy('name'))
@@ -50,6 +67,9 @@ class UserController extends Controller
         return view('admin.users', [
             'users' => $users,
             'order' => $order,
+            'role' => $role,
+            'studentsCount' => User::query()->students()->count(),
+            'adminsCount' => User::query()->admins()->count(),
             'headsetUse' => $this->headsetUseFor($users->getCollection()->pluck('id')),
             'registeredThisWeek' => User::query()->where('created_at', '>=', now()->startOfWeek())->count(),
         ]);
@@ -67,9 +87,7 @@ class UserController extends Controller
 
         $user->forceFill(['is_admin' => $request->boolean('is_admin')])->save();
 
-        return back()->with('status', $user->isAdmin()
-            ? "{$user->name} ora è amministratore."
-            : "{$user->name} non è più amministratore.");
+        return back()->with('status', "{$user->name} ora è ".strtolower($user->roleLabel()).'.');
     }
 
     /**

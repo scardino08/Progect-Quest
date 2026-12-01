@@ -373,3 +373,8 @@ alloar l'amministratore prenota la pausa e invece lo studente prenota il vr
 fai in modo che le prenotzinoi siamo eque per tutti
 
 ---
+## 2026-12-01 14:19:28 CET
+
+ci sono due tipi di utenti l'amministratore e lo studente
+
+---

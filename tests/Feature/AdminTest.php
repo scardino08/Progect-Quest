@@ -142,13 +142,45 @@ class AdminTest extends TestCase
 
     public function test_admin_can_promote_and_demote_users(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['name' => 'Sara Rossi']);
 
-        $this->actingAs($this->admin)->put(route('admin.users.update', $user), ['is_admin' => 1]);
+        $this->actingAs($this->admin)->put(route('admin.users.update', $user), ['is_admin' => 1])
+            ->assertSessionHas('status', 'Sara Rossi ora è amministratore.');
         $this->assertTrue($user->fresh()->is_admin);
 
-        $this->actingAs($this->admin)->put(route('admin.users.update', $user), ['is_admin' => 0]);
+        $this->actingAs($this->admin)->put(route('admin.users.update', $user), ['is_admin' => 0])
+            ->assertSessionHas('status', 'Sara Rossi ora è studente.');
         $this->assertFalse($user->fresh()->is_admin);
+    }
+
+    public function test_there_are_two_kinds_of_users_administrators_and_students(): void
+    {
+        config(['auth.admin_emails' => ['preside@donboscosandona.it']]);
+        User::factory()->create(['name' => 'Preside Env', 'email' => 'Preside@donboscosandona.it']);
+        $student = User::factory()->create(['name' => 'Studente Uno']);
+
+        $this->assertSame('Studente', $student->roleLabel());
+        $this->assertSame('Amministratore', $this->admin->roleLabel());
+        $this->assertSame(['Studente Uno'], User::students()->pluck('name')->all());
+        $this->assertEqualsCanonicalizing([$this->admin->name, 'Preside Env'], User::admins()->pluck('name')->all());
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.users.index'))
+            ->assertSee('1 studente e 2 amministratori')
+            ->assertSee('Rendi amministratore');
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.users.index', ['ruolo' => 'studenti']))
+            ->assertSee('Studente Uno')
+            ->assertDontSee('Preside Env');
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.users.index', ['ruolo' => 'amministratori']))
+            ->assertSee('Preside Env')
+            ->assertDontSee('Studente Uno');
+
+        $this->actingAs($student)->get(route('home'))->assertSeeInOrder(['Studente Uno', 'Studente']);
+        $this->actingAs($this->admin)->get(route('home'))->assertSeeInOrder([$this->admin->name, 'Amministratore']);
     }
 
     public function test_admin_cannot_demote_themselves(): void

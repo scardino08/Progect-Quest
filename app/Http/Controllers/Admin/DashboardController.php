@@ -45,7 +45,7 @@ class DashboardController extends Controller
                 'atHome' => HomeLoan::query()->outBetween($today, $today)->count(),
                 'headsets' => $usage->where('is_active', true)->count(),
                 'headsetsTotal' => $usage->count(),
-                'users' => User::query()->count(),
+                'students' => User::query()->students()->count(),
             ],
             'breaksToday' => BreakSession::query()->whereDate('date', $today)->count(),
             'todayBookings' => $todayBookings,

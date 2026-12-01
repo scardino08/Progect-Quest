@@ -1,13 +1,31 @@
 <x-layouts.admin title="Utenti">
     <div class="flex flex-wrap items-end justify-between gap-4">
-        <p class="text-ink/60 dark:text-white/60">
-            {{ $users->total() === 1 ? '1 utente registrato' : $users->total().' utenti registrati' }},
-            {{ $registeredThisWeek === 1 ? '1 nuovo' : $registeredThisWeek.' nuovi' }} questa settimana.
-        </p>
+        <div>
+            <p class="text-ink/60 dark:text-white/60">
+                Ci sono due tipi di utenti: l'<strong class="text-ink dark:text-white">amministratore</strong>, che prenota le pause, e lo <strong class="text-ink dark:text-white">studente</strong>, che prenota i visori.
+            </p>
+            <p class="mt-1 text-sm text-ink/60 dark:text-white/60">
+                {{ $studentsCount === 1 ? '1 studente' : $studentsCount.' studenti' }} e {{ $adminsCount === 1 ? '1 amministratore' : $adminsCount.' amministratori' }},
+                {{ $registeredThisWeek === 1 ? '1 nuovo iscritto' : $registeredThisWeek.' nuovi iscritti' }} questa settimana.
+            </p>
+        </div>
+    </div>
 
-        <nav class="flex flex-wrap gap-2 text-sm" aria-label="Ordina gli utenti">
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <nav class="flex flex-wrap gap-2 text-sm" aria-label="Mostra per ruolo">
+            @foreach (\App\Http\Controllers\Admin\UserController::ROLES as $key => $label)
+                <a href="{{ route('admin.users.index', ['ruolo' => $key, 'ordine' => $order]) }}" @if ($role === $key) aria-current="true" @endif @class([
+                    'rounded-md border px-3 py-1.5 font-bold transition',
+                    'border-black bg-marker text-black dark:border-marker' => $role === $key,
+                    'border-ink/20 hover:border-iris dark:border-white/20' => $role !== $key,
+                ])>{{ $label }}</a>
+            @endforeach
+        </nav>
+
+        <nav class="flex flex-wrap items-center gap-2 text-sm" aria-label="Ordina gli utenti">
+            <span class="text-ink/60 dark:text-white/60">Ordina per</span>
             @foreach (\App\Http\Controllers\Admin\UserController::ORDERS as $key => $label)
-                <a href="{{ route('admin.users.index', ['ordine' => $key]) }}" @if ($order === $key) aria-current="true" @endif @class([
+                <a href="{{ route('admin.users.index', ['ordine' => $key, 'ruolo' => $role]) }}" @if ($order === $key) aria-current="true" @endif @class([
                     'rounded-md border px-3 py-1.5 font-bold transition',
                     'border-black bg-marker text-black dark:border-marker' => $order === $key,
                     'border-ink/20 hover:border-iris dark:border-white/20' => $order !== $key,
@@ -20,7 +38,7 @@
         <table class="w-full min-w-[860px] text-sm">
             <thead class="border-b border-ink/10 text-left text-ink/50 dark:border-white/10 dark:text-white/50">
                 <tr>
-                    <th class="p-3 font-medium">Utente</th>
+                    <th class="p-3 font-medium">Nome</th>
                     <th class="p-3 font-medium">Registrato</th>
                     <th class="p-3 font-medium">Prenotazioni</th>
                     <th class="p-3 font-medium">Quest usati</th>
@@ -77,17 +95,17 @@
                         </td>
                         <td class="p-3">
                             @if ($user->is(auth()->user()))
-                                <span class="text-ink/50 dark:text-white/50">Amministratore (tu)</span>
+                                <span class="font-bold">Amministratore</span> <span class="text-ink/50 dark:text-white/50">(tu)</span>
                             @elseif ($user->isConfiguredAdmin())
-                                <span class="text-ink/50 dark:text-white/50">Amministratore (indicato nel file .env)</span>
+                                <span class="font-bold">Amministratore</span> <span class="text-ink/50 dark:text-white/50">(indicato nel file .env)</span>
                             @else
                                 <form method="POST" action="{{ route('admin.users.update', $user) }}" class="flex flex-wrap items-center gap-3">
                                     @csrf
                                     @method('PUT')
                                     <input type="hidden" name="is_admin" value="{{ $user->is_admin ? 0 : 1 }}">
-                                    <span>{{ $user->is_admin ? 'Amministratore' : 'Utente' }}</span>
+                                    <span class="font-bold">{{ $user->roleLabel() }}</span>
                                     <button type="submit" class="btn-secondary py-1">
-                                        {{ $user->is_admin ? 'Togli amministratore' : 'Rendi amministratore' }}
+                                        {{ $user->is_admin ? 'Rendi studente' : 'Rendi amministratore' }}
                                     </button>
                                 </form>
                             @endif

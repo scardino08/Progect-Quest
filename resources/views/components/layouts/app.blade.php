@@ -31,7 +31,10 @@
                             <x-nav-link route="admin.dashboard" active="admin.*">Amministrazione</x-nav-link>
                         @endcan
                         <span class="ml-2 flex items-center gap-2 border-l border-ink/20 pl-3 dark:border-white/20">
-                            <span class="font-medium">{{ auth()->user()->name }}</span>
+                            <span class="leading-tight">
+                                <span class="block font-medium">{{ auth()->user()->name }}</span>
+                                <span class="block text-xs text-ink/55 dark:text-white/55">{{ auth()->user()->roleLabel() }}</span>
+                            </span>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit" class="rounded-md px-3 py-1 text-ink/60 underline-offset-4 transition hover:text-ink hover:underline dark:text-white/60 dark:hover:text-white">Esci</button>
