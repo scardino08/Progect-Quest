@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Booking;
+use App\Models\Headset;
 use App\Support\BookingSchedule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
@@ -19,8 +19,7 @@ class StoreBookingRequest extends FormRequest
         return [
             'date' => ['required', 'date_format:Y-m-d'],
             'slot' => ['required', 'string', Rule::in(app(BookingSchedule::class)->slots()->keys())],
-            'headsets' => ['required', 'array', 'min:1'],
-            'headsets.*' => ['integer', 'distinct', Rule::exists('headsets', 'id')->where('is_active', true)],
+            'quantity' => ['required', 'integer', 'min:1'],
         ];
     }
 
@@ -30,9 +29,9 @@ class StoreBookingRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'headsets.required' => 'Scegli almeno un visore.',
-            'headsets.min' => 'Scegli almeno un visore.',
-            'headsets.*.exists' => 'Uno dei visori scelti non è disponibile.',
+            'quantity.required' => 'Scegli quanti visori ti servono.',
+            'quantity.integer' => 'Scegli quanti visori ti servono.',
+            'quantity.min' => 'Scegli almeno un visore.',
             'slot.in' => 'Fascia oraria non valida.',
             'date.date_format' => 'Data non valida.',
         ];
@@ -49,20 +48,18 @@ class StoreBookingRequest extends FormRequest
                     return;
                 }
 
-                if (! app(BookingSchedule::class)->isBookable($this->bookingDate(), $this->string('slot'))) {
+                if (! app(BookingSchedule::class)->isBookable($this->bookingDate(), $this->slot())) {
                     $validator->errors()->add('slot', 'Questa fascia oraria non è prenotabile.');
 
                     return;
                 }
 
-                $taken = Booking::query()
-                    ->whereDate('date', $this->bookingDate())
-                    ->where('slot', $this->string('slot'))
-                    ->whereIn('headset_id', $this->headsetIds())
-                    ->exists();
+                $free = Headset::query()->freeAt($this->bookingDate(), $this->slot())->count();
 
-                if ($taken) {
-                    $validator->errors()->add('headsets', 'Uno dei visori scelti è appena stato prenotato da qualcun altro.');
+                if ($this->quantity() > $free) {
+                    $validator->errors()->add('quantity', $free === 0
+                        ? 'In questa pausa non ci sono più visori liberi.'
+                        : "In questa pausa sono liberi solo {$free} visori.");
                 }
             },
         ];
@@ -73,11 +70,13 @@ class StoreBookingRequest extends FormRequest
         return $this->date('date', 'Y-m-d')->startOfDay();
     }
 
-    /**
-     * @return array<int, int>
-     */
-    public function headsetIds(): array
+    public function slot(): string
     {
-        return array_map('intval', $this->input('headsets', []));
+        return $this->string('slot')->toString();
+    }
+
+    public function quantity(): int
+    {
+        return $this->integer('quantity');
     }
 }

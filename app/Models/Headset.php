@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\HeadsetFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -39,6 +40,19 @@ class Headset extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);
+    }
+
+    /**
+     * Active headsets that nobody has booked for the given break.
+     *
+     * @param  Builder<Headset>  $query
+     */
+    public function scopeFreeAt(Builder $query, CarbonInterface $date, string $slot): void
+    {
+        $query->active()->whereDoesntHave(
+            'bookings',
+            fn (Builder $bookings) => $bookings->whereDate('date', $date)->where('slot', $slot),
+        );
     }
 
     /**

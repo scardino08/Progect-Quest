@@ -39,42 +39,57 @@ class BookingController extends Controller
                 ->with('error', 'Questa fascia oraria non è prenotabile.');
         }
 
-        $takenIds = Booking::query()
-            ->whereDate('date', $date)
-            ->where('slot', $slot)
-            ->pluck('headset_id');
-
         return view('bookings.create', [
             'date' => $date,
             'slot' => $slot,
             'slotLabel' => $schedule->slotLabel($slot),
-            'headsets' => Headset::active()->orderBy('name')->get(),
-            'takenIds' => $takenIds,
+            'free' => Headset::query()->freeAt($date, $slot)->count(),
+            'total' => Headset::active()->count(),
             'weekStart' => $schedule->weekStart($date),
         ]);
     }
 
+    /**
+     * Book the requested number of headsets, picking them at random
+     * among the ones still free for that break.
+     */
     public function store(StoreBookingRequest $request): RedirectResponse
     {
         try {
-            DB::transaction(function () use ($request) {
-                foreach ($request->headsetIds() as $headsetId) {
+            $headsets = DB::transaction(function () use ($request) {
+                $headsets = Headset::query()
+                    ->freeAt($request->bookingDate(), $request->slot())
+                    ->inRandomOrder()
+                    ->limit($request->quantity())
+                    ->get();
+
+                if ($headsets->count() < $request->quantity()) {
+                    return null;
+                }
+
+                foreach ($headsets as $headset) {
                     Booking::create([
                         'user_id' => $request->user()->id,
-                        'headset_id' => $headsetId,
+                        'headset_id' => $headset->id,
                         'date' => $request->bookingDate(),
-                        'slot' => $request->string('slot')->toString(),
+                        'slot' => $request->slot(),
                     ]);
                 }
+
+                return $headsets->sortBy('name')->values();
             });
         } catch (UniqueConstraintViolationException) {
-            return back()->withErrors(['headsets' => 'Uno dei visori scelti è appena stato prenotato da qualcun altro.']);
+            $headsets = null;
         }
 
-        $count = count($request->headsetIds());
+        if ($headsets === null) {
+            return back()->withErrors(['quantity' => 'Nel frattempo qualcun altro ha prenotato: riprova.']);
+        }
+
+        $names = $headsets->pluck('name')->join(', ', ' e ');
 
         return redirect()->route('bookings.index')
-            ->with('status', $count === 1 ? 'Prenotazione confermata.' : "Prenotati {$count} visori.");
+            ->with('status', $headsets->count() === 1 ? "Ti è stato assegnato il {$names}." : "Ti sono stati assegnati {$names}.");
     }
 
     public function destroy(Booking $booking): RedirectResponse

@@ -212,3 +212,9 @@ fallo te
 nell'amministrazione fai in modo che si veda anche chi li ha prenotati
 
 ---
+
+## 2026-12-01 09:46:56 CET
+
+la prenotazinoe del visore falla random
+
+---

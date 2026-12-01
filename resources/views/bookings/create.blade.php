@@ -17,34 +17,27 @@
                 <input type="hidden" name="date" value="{{ $date->toDateString() }}">
                 <input type="hidden" name="slot" value="{{ $slot }}">
 
-                <fieldset>
-                    <legend class="font-semibold">Scegli i visori</legend>
-                    <div class="mt-4 grid gap-2.5">
-                        @foreach ($headsets as $headset)
-                            @php($taken = $takenIds->contains($headset->id))
-                            <label @class([
-                                'flex items-center gap-4 rounded-2xl border p-4 transition duration-200',
-                                'cursor-pointer border-ink/10 bg-white/60 hover:border-iris/50 has-[:checked]:border-iris has-[:checked]:bg-iris/10 has-[:checked]:shadow-lg has-[:checked]:shadow-iris/20 dark:border-white/10 dark:bg-white/5 dark:has-[:checked]:bg-iris/20' => ! $taken,
-                                'cursor-not-allowed border-transparent bg-ink/[0.03] text-ink/40 dark:bg-white/[0.03] dark:text-white/30' => $taken,
-                            ])>
-                                <input type="checkbox" name="headsets[]" value="{{ $headset->id }}" class="peer size-5 accent-iris"
-                                       @checked(in_array($headset->id, old('headsets', [])))
-                                       @disabled($taken)>
-                                <span class="grow">
-                                    <span class="block font-semibold">{{ $headset->name }}</span>
-                                    @if ($headset->notes)
-                                        <span class="block text-sm text-ink/50 dark:text-white/50">{{ $headset->notes }}</span>
-                                    @endif
-                                </span>
-                                <span @class([
-                                    'rounded-full px-2.5 py-1 text-xs font-semibold',
-                                    'bg-ink/5 dark:bg-white/5' => $taken,
-                                    'bg-lumen/15 text-cyan-700 peer-checked:bg-iris peer-checked:text-white dark:text-lumen dark:peer-checked:text-white' => ! $taken,
-                                ])>{{ $taken ? 'Già prenotato' : 'Libero' }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                </fieldset>
+                @if ($free === 0)
+                    <p class="text-ink/70 dark:text-white/70">In questa pausa non ci sono più visori liberi. Scegline un'altra dal calendario.</p>
+                @else
+                    <fieldset>
+                        <legend class="font-semibold">Quanti visori ti servono?</legend>
+                        <p class="mt-1 text-sm text-ink/60 dark:text-white/60">
+                            Liberi: {{ $free }} su {{ $total }}. I visori ti vengono assegnati a caso tra quelli liberi.
+                        </p>
+                        <div class="mt-4 flex flex-wrap gap-2.5">
+                            @for ($quantity = 1; $quantity <= $free; $quantity++)
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="quantity" value="{{ $quantity }}" class="peer sr-only"
+                                           @checked((int) old('quantity', 1) === $quantity)>
+                                    <span class="font-display flex size-14 items-center justify-center rounded-2xl border border-ink/10 bg-white/60 text-xl font-bold transition duration-200 peer-checked:border-iris peer-checked:bg-iris peer-checked:text-white peer-checked:shadow-lg peer-checked:shadow-iris/30 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-iris hover:border-iris/50 dark:border-white/10 dark:bg-white/5">
+                                        {{ $quantity }}
+                                    </span>
+                                </label>
+                            @endfor
+                        </div>
+                    </fieldset>
+                @endif
 
                 @if ($errors->any())
                     <div class="animate-pop mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:bg-rose-400/10 dark:text-rose-200">
@@ -54,7 +47,9 @@
                     </div>
                 @endif
 
-                <button type="submit" class="btn-primary mt-6 w-full py-3 text-base">Conferma prenotazione</button>
+                @if ($free > 0)
+                    <button type="submit" class="btn-primary mt-6 w-full py-3 text-base">Prenota</button>
+                @endif
             </form>
         </div>
     </div>
