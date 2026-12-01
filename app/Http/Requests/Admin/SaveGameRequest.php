@@ -20,6 +20,8 @@ class SaveGameRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:500'],
             'models' => ['required', 'array', 'min:1'],
             'models.*' => ['string', Rule::in(array_keys(Headset::models()))],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'remove_image' => ['nullable', 'boolean'],
         ];
     }
 
@@ -33,6 +35,9 @@ class SaveGameRequest extends FormRequest
             'name.unique' => 'Questo gioco c\'è già.',
             'models.required' => 'Scegli su quali visori funziona.',
             'models.min' => 'Scegli su quali visori funziona.',
+            'image.image' => 'Il file deve essere un\'immagine.',
+            'image.mimes' => 'L\'immagine deve essere JPG, PNG o WebP.',
+            'image.max' => 'L\'immagine può pesare al massimo 4 MB.',
         ];
     }
 

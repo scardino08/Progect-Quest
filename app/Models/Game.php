@@ -6,6 +6,7 @@ use Database\Factories\GameFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * A game installed on the lab's headsets.
@@ -49,6 +50,14 @@ class Game extends Model
     public function modelNames(): array
     {
         return collect(Headset::models())->only($this->models ?? [])->pluck('name')->values()->all();
+    }
+
+    /**
+     * Public address of the picture uploaded by the admin, if any.
+     */
+    public function imageUrl(): ?string
+    {
+        return $this->image_path ? Storage::disk('public')->url($this->image_path) : null;
     }
 
     /**

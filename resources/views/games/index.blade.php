@@ -35,12 +35,17 @@
                         class="game-card animate-rise"
                         style="--from: {{ $look['from'] }}; --to: {{ $look['to'] }}; animation-delay: {{ min($loop->index, 8) * 70 }}ms; view-transition-name: game-{{ $game->id }};">
                         <article class="game-card-inner card h-full overflow-hidden">
-                            <div class="game-cover relative aspect-[16/10] overflow-hidden" aria-hidden="true">
+                            <div class="game-cover relative aspect-[16/10] overflow-hidden" @unless ($game->imageUrl()) aria-hidden="true" @endunless>
+                                @if ($game->imageUrl())
+                                    <img src="{{ $game->imageUrl() }}" alt="{{ $game->name }}" loading="lazy" decoding="async" class="game-image absolute inset-0 size-full object-cover">
+                                    <span class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/40 to-transparent"></span>
+                                @else
                                 <span class="game-orb game-orb-a"></span>
                                 <span class="game-orb game-orb-b"></span>
                                 <svg class="game-icon absolute top-1/2 left-1/2 size-20 text-white drop-shadow-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="{{ $look['icon'] }}" />
                                 </svg>
+                                @endif
                                 <span class="game-glare"></span>
                             </div>
                             <div class="flex flex-col gap-3 p-5">

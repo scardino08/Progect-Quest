@@ -284,3 +284,9 @@ al posto di pausa nella navbar metti giochi
 metti qualcche gioco per i metaquest, mostrandoli con animazioni fluide e grafica moderna
 
 ---
+
+## 2026-12-01 10:37:02 CET
+
+metti le immagini per mostrare il gioco
+
+---
