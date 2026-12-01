@@ -94,7 +94,7 @@
 
         @foreach ($models as $model)
             <dialog id="modello-{{ $model['key'] }}" aria-labelledby="modello-{{ $model['key'] }}-titolo"
-                    class="m-auto w-[min(28rem,calc(100%-2rem))] bg-transparent p-0 text-ink backdrop:bg-night/60 backdrop:backdrop-blur-sm open:animate-pop dark:text-white">
+                    class="m-auto w-[min(34rem,calc(100%-2rem))] bg-transparent p-0 text-ink backdrop:bg-night/60 backdrop:backdrop-blur-sm open:animate-pop dark:text-white">
                 <div class="card overflow-hidden bg-white/90 dark:bg-night/90">
                     <div class="flex items-center justify-between gap-4 px-5 pt-4">
                         <h3 id="modello-{{ $model['key'] }}-titolo" class="font-display text-lg font-bold">{{ $model['name'] }}</h3>

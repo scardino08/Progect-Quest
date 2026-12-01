@@ -182,3 +182,9 @@ sui visori metti 2 bottoni con i modelli che abbiamo e in base a quello che prem
 avvia l'app
 
 ---
+
+## 2026-12-01 09:24:19 CET
+
+falle più dettagliate le immagini 3d
+
+---
