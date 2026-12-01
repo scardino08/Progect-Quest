@@ -21,6 +21,8 @@
                         <td class="p-3">
                             @if ($user->is(auth()->user()))
                                 <span class="text-ink/50 dark:text-white/50">Amministratore (tu)</span>
+                            @elseif ($user->isConfiguredAdmin())
+                                <span class="text-ink/50 dark:text-white/50">Amministratore (indicato nel file .env)</span>
                             @else
                                 <form method="POST" action="{{ route('admin.users.update', $user) }}" class="flex items-center gap-3">
                                     @csrf

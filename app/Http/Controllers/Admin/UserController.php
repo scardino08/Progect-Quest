@@ -23,9 +23,13 @@ class UserController extends Controller
             return back()->with('error', 'Non puoi cambiare il tuo ruolo.');
         }
 
+        if ($user->isConfiguredAdmin()) {
+            return back()->with('error', "{$user->name} è amministratore perché indicato nel file .env (ADMIN_EMAILS).");
+        }
+
         $user->forceFill(['is_admin' => $request->boolean('is_admin')])->save();
 
-        return back()->with('status', $user->is_admin
+        return back()->with('status', $user->isAdmin()
             ? "{$user->name} ora è amministratore."
             : "{$user->name} non è più amministratore.");
     }

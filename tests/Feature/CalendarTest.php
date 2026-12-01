@@ -89,4 +89,14 @@ class CalendarTest extends TestCase
 
         $this->actingAs(User::factory()->create())->get(route('calendar'))->assertSee('4 su 4 liberi');
     }
+
+    public function test_counts_bookings_on_the_last_day_of_the_week(): void
+    {
+        config(['booking.days' => [1, 2, 3, 4, 5, 6, 7]]);
+        Booking::factory()->create(['headset_id' => Headset::first()->id, 'date' => '2026-12-06', 'slot' => '10:45']);
+
+        $calendar = $this->actingAs(User::factory()->create())->get(route('calendar'))->viewData('calendar');
+
+        $this->assertSame(4, $calendar->cells['2026-12-06']['10:45']['free']);
+    }
 }

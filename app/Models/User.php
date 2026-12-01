@@ -39,4 +39,21 @@ class User extends Authenticatable
     {
         return $this->hasMany(Booking::class);
     }
+
+    /**
+     * Whether the user can open the admin area: marked as admin in the
+     * database or listed in ADMIN_EMAILS.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->is_admin || $this->isConfiguredAdmin();
+    }
+
+    /**
+     * Whether the user is an administrator because of ADMIN_EMAILS.
+     */
+    public function isConfiguredAdmin(): bool
+    {
+        return in_array(strtolower($this->email), config('auth.admin_emails'), true);
+    }
 }

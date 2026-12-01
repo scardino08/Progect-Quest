@@ -36,7 +36,7 @@ class WeekCalendar
         $headsets = Headset::active()->orderBy('name')->pluck('name', 'id');
 
         $bookings = Booking::query()
-            ->whereBetween('date', [$weekStart->toDateString(), $weekStart->endOfWeek()->toDateString()])
+            ->betweenDates($weekStart, $weekStart->endOfWeek())
             ->whereIn('headset_id', $headsets->keys())
             ->get(['headset_id', 'user_id', 'date', 'slot'])
             ->groupBy(fn (Booking $booking) => $booking->date->toDateString().'|'.$booking->slot);

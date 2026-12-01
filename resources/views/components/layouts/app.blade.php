@@ -25,7 +25,7 @@
                         <x-nav-link route="calendar">Calendario</x-nav-link>
                         <x-nav-link route="bookings.index">Le mie prenotazioni</x-nav-link>
                         @can('admin')
-                            <x-nav-link route="admin.bookings" active="admin.*">Amministrazione</x-nav-link>
+                            <x-nav-link route="admin.dashboard" active="admin.*">Amministrazione</x-nav-link>
                         @endcan
                         <span class="ml-2 flex items-center gap-2 rounded-full border border-ink/10 bg-white/60 py-1 pr-1 pl-3 dark:border-white/10 dark:bg-white/5">
                             <span class="font-medium">{{ auth()->user()->name }}</span>

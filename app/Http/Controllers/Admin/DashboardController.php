@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Booking;
+use App\Models\Headset;
+use App\Models\User;
+use App\Support\BookingSchedule;
+use Illuminate\View\View;
+
+class DashboardController extends Controller
+{
+    /**
+     * Days of history used for the usage of each headset.
+     */
+    public const USAGE_DAYS = 30;
+
+    public function __invoke(BookingSchedule $schedule): View
+    {
+        $today = today();
+        $weekStart = $schedule->weekStart();
+
+        $todayBookings = Booking::query()
+            ->with(['user', 'headset'])
+            ->whereDate('date', $today)
+            ->orderBy('slot')
+            ->get()
+            ->groupBy('slot');
+
+        $usage = Headset::query()
+            ->withCount(['bookings as recent_bookings_count' => fn ($query) => $query->betweenDates($today->copy()->subDays(self::USAGE_DAYS - 1), $today)])
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.dashboard', [
+            'stats' => [
+                'today' => $todayBookings->flatten()->count(),
+                'week' => Booking::query()->betweenDates($weekStart, $weekStart->endOfWeek())->count(),
+                'upcoming' => Booking::query()->whereDate('date', '>=', $today)->count(),
+                'headsets' => $usage->where('is_active', true)->count(),
+                'headsetsTotal' => $usage->count(),
+                'users' => User::query()->count(),
+            ],
+            'isBookableToday' => $schedule->isBookableDay($today),
+            'slots' => $schedule->slots(),
+            'todayBookings' => $todayBookings,
+            'usage' => $usage,
+            'usageMax' => max(1, (int) $usage->max('recent_bookings_count')),
+        ]);
+    }
+}

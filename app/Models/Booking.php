@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\BookingSchedule;
+use Carbon\CarbonInterface;
 use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,6 +51,16 @@ class Booking extends Model
     public function scopeUpcoming(Builder $query): void
     {
         $query->whereDate('date', '>=', today())->orderBy('date')->orderBy('slot');
+    }
+
+    /**
+     * Bookings from the first to the last day, both included.
+     *
+     * @param  Builder<Booking>  $query
+     */
+    public function scopeBetweenDates(Builder $query, CarbonInterface $from, CarbonInterface $to): void
+    {
+        $query->whereDate('date', '>=', $from)->whereDate('date', '<=', $to);
     }
 
     public function slotLabel(): string

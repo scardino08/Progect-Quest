@@ -194,3 +194,9 @@ falle più dettagliate le immagini 3d
 ad ogni lavoro che svolgi fai commit e push
 
 ---
+
+## 2026-12-01 09:32:31 CET
+
+fai una  sezione amministrattore
+
+---
