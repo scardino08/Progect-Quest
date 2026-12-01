@@ -27,7 +27,7 @@
             </div>
 
             @if ($breaksToday === 0)
-                <p class="mt-6 text-ink/60 dark:text-white/60">Oggi non ci sono pause. <a href="{{ route('admin.breaks.index') }}" class="font-semibold text-iris underline-offset-4 hover:underline">Aggiungine una</a>.</p>
+                <p class="mt-6 text-ink/60 dark:text-white/60">Oggi non ci sono pause. <a href="{{ route('admin.breaks.index') }}" class="font-semibold text-iris underline-offset-4 hover:underline">Prenotane una</a>.</p>
             @else
                 @if ($todayBookings->isEmpty())
                     <p class="mt-6 text-ink/60 dark:text-white/60">Nessuna prenotazione per oggi.</p>

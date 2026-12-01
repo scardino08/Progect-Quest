@@ -24,7 +24,9 @@
                 <nav class="flex flex-wrap items-center gap-1 text-sm">
                     <x-nav-link route="games.index">Giochi</x-nav-link>
                     @auth
-                        <x-nav-link route="bookings.index">Le mie prenotazioni</x-nav-link>
+                        @can('book-headsets')
+                            <x-nav-link route="bookings.index">Le mie prenotazioni</x-nav-link>
+                        @endcan
                         @can('admin')
                             <x-nav-link route="admin.dashboard" active="admin.*">Amministrazione</x-nav-link>
                         @endcan

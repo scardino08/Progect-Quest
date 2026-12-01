@@ -80,7 +80,9 @@
                                 </form>
                             @elseif ($open)
                                 @auth
-                                    <a href="{{ route('bookings.create', $session) }}" class="btn-primary py-2">Prenota</a>
+                                    @can('book-headsets')
+                                        <a href="{{ route('bookings.create', $session) }}" class="btn-primary py-2">Prenota un visore</a>
+                                    @endcan
                                 @else
                                     <a href="{{ route('login') }}" class="btn-secondary py-2">Accedi per prenotare</a>
                                 @endauth
@@ -93,7 +95,7 @@
     @empty
         <div class="card flex flex-col items-center gap-3 p-10 text-center">
             <x-logo class="h-9 w-auto opacity-60" />
-            <p class="text-ink/60 dark:text-white/60">{{ $admin ? 'Nessuna pausa in programma. Aggiungine una con il modulo qui sopra.' : 'Non ci sono pause in programma per questa classe. Le pause le decide l\'amministratore.' }}</p>
+            <p class="text-ink/60 dark:text-white/60">{{ $admin ? 'Nessuna pausa in programma. Prenotane una con il modulo qui sopra.' : 'Non ci sono pause in programma per questa classe. Le pause le prenota l\'amministratore.' }}</p>
         </div>
     @endforelse
 </div>

@@ -5,13 +5,18 @@
                 Visori VR per le pause di laboratorio
             </h1>
             <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink/70 dark:text-white/70">
-                Durante le pause decise dal laboratorio puoi usare uno dei {{ $headsets->count() }} Meta Quest per quella pausa.
-                Scegli la tua classe, guarda quali pause sono in programma e prenota: il visore ti viene assegnato a caso.
+                L'amministratore prenota le pause del laboratorio; tu prenoti uno dei {{ $headsets->count() }} Meta Quest per una di quelle pause.
+                Scegli la tua classe, trova una pausa libera e prenota il visore: ti viene assegnato a caso.
             </p>
             <div class="mt-8 flex flex-wrap gap-3">
                 @auth
-                    <a href="#pause" class="btn-primary px-6 py-3 text-base">Prenota una pausa</a>
-                    <a href="{{ route('loans.create') }}" class="btn-secondary px-6 py-3 text-base">Porta a casa un visore</a>
+                    @can('book-headsets')
+                        <a href="#pause" class="btn-primary px-6 py-3 text-base">Prenota un visore</a>
+                        <a href="{{ route('loans.create') }}" class="btn-secondary px-6 py-3 text-base">Porta a casa un visore</a>
+                    @else
+                        <a href="{{ route('admin.breaks.index') }}" class="btn-primary px-6 py-3 text-base">Prenota una pausa</a>
+                        <a href="{{ route('admin.bookings') }}" class="btn-secondary px-6 py-3 text-base">Vedi chi ha prenotato</a>
+                    @endcan
                 @else
                     <a href="{{ route('login') }}" class="btn-primary px-6 py-3 text-base">Accedi per prenotare</a>
                     <a href="#pause" class="btn-secondary px-6 py-3 text-base">Guarda le pause</a>
@@ -67,7 +72,7 @@
 
         @guest
             <p class="mt-4 text-sm text-ink/60 dark:text-white/50">
-                <a href="{{ route('login') }}" class="font-semibold text-iris underline-offset-4 hover:underline">Accedi</a> per prenotare una pausa.
+                <a href="{{ route('login') }}" class="font-semibold text-iris underline-offset-4 hover:underline">Accedi</a> per prenotare un visore.
             </p>
         @endguest
     </section>

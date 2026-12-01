@@ -59,7 +59,7 @@ class BreakSessionTest extends TestCase
                 'date' => '2026-12-07',
                 'times' => "11.00 / 11.15\n10.00 / 10.15   12:00-12:15",
             ])
-            ->assertSessionHas('status', 'Aggiunte 3 pause per la IFTS il 7 dicembre.');
+            ->assertSessionHas('status', 'Prenotate 3 pause per la IFTS il 7 dicembre.');
 
         $this->assertSame(
             [['10:00', '10:15'], ['11:00', '11:15'], ['12:00', '12:15']],

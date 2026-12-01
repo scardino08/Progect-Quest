@@ -363,3 +363,8 @@ sistema il menù a tendina per selezionare le classi e fallo del colore del tamp
 nella amministrazione voglio vedere che utenti si registrano e prenotano e quali quest usasno
 
 ---
+## 2026-12-01 13:08:24 CET
+
+alloar l'amministratore prenota la pausa e invece lo studente prenota il vr
+
+---

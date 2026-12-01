@@ -49,7 +49,7 @@ class HomePageTest extends TestCase
 
         $this->get(route('home'))
             ->assertSee('3 visori nel laboratorio')
-            ->assertSee('4 Meta Quest per quella pausa');
+            ->assertSee('uno dei 4 Meta Quest per una di quelle pause');
     }
 
     public function test_models_without_active_headsets_are_hidden(): void

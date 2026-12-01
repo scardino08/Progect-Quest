@@ -46,7 +46,7 @@ class BreakSessionController extends Controller
         $count = count($request->breaks());
         $class = SchoolClass::find($request->integer('school_class_id'));
 
-        return back()->with('status', ($count === 1 ? 'Aggiunta 1 pausa' : "Aggiunte {$count} pause")." per la {$class->name} il ".$request->sessionDate()->translatedFormat('j F').'.');
+        return back()->with('status', ($count === 1 ? 'Prenotata 1 pausa' : "Prenotate {$count} pause")." per la {$class->name} il ".$request->sessionDate()->translatedFormat('j F').'.');
     }
 
     /**

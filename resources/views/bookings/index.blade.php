@@ -3,7 +3,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
             <h1 class="font-display text-3xl font-bold tracking-tight">Le mie prenotazioni</h1>
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('breaks.index') }}" class="btn-primary">Prenota una pausa</a>
+                <a href="{{ route('breaks.index') }}" class="btn-primary">Prenota un visore</a>
                 <a href="{{ route('loans.create') }}" class="btn-secondary">Porta a casa un visore</a>
             </div>
         </div>
@@ -14,7 +14,7 @@
             @if ($bookings->isEmpty())
                 <div class="card mt-4 flex flex-col items-center gap-4 p-8 text-center">
                     <x-logo class="h-9 w-auto opacity-60" />
-                    <p class="text-ink/60 dark:text-white/60">Non hai pause prenotate. Scegline una libera tra quelle in programma.</p>
+                    <p class="text-ink/60 dark:text-white/60">Non hai visori prenotati. Scegli una pausa libera e prenota un visore.</p>
                 </div>
             @else
                 <ul class="mt-4 grid gap-3">

@@ -30,13 +30,18 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/esci', [LoginController::class, 'destroy'])->name('logout');
 
-    Route::get('/prenotazioni', [BookingController::class, 'index'])->name('bookings.index');
-    Route::get('/prenota/{breakSession}', [BookingController::class, 'create'])->name('bookings.create');
-    Route::post('/prenota/{breakSession}', [BookingController::class, 'store'])->name('bookings.store');
+    // Booking headsets is for students: the admin books the breaks.
+    Route::middleware('can:book-headsets')->group(function () {
+        Route::get('/prenotazioni', [BookingController::class, 'index'])->name('bookings.index');
+        Route::get('/prenota/{breakSession}', [BookingController::class, 'create'])->name('bookings.create');
+        Route::post('/prenota/{breakSession}', [BookingController::class, 'store'])->name('bookings.store');
+
+        Route::get('/porta-a-casa', [HomeLoanController::class, 'create'])->name('loans.create');
+        Route::post('/porta-a-casa', [HomeLoanController::class, 'store'])->name('loans.store');
+    });
+
     Route::delete('/prenotazioni/{booking}', [BookingController::class, 'destroy'])->name('bookings.destroy');
 
-    Route::get('/porta-a-casa', [HomeLoanController::class, 'create'])->name('loans.create');
-    Route::post('/porta-a-casa', [HomeLoanController::class, 'store'])->name('loans.store');
     Route::delete('/prestiti/{homeLoan}', [HomeLoanController::class, 'destroy'])->name('loans.destroy');
 
     Route::middleware('can:admin')->prefix('admin')->name('admin.')->group(function () {

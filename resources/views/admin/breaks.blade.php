@@ -1,6 +1,6 @@
 <x-layouts.admin title="Pause">
     <p class="text-ink/60 dark:text-white/60">
-        Decidi tu quando si fanno le pause: chi prenota vede solo quelle che aggiungi qui, per la sua classe.
+        Qui prenoti le pause di ogni classe. Gli studenti vedono solo queste e ci prenotano i visori.
     </p>
 
     <form method="POST" action="{{ route('admin.breaks.store') }}" class="card mt-6 grid gap-4 p-5 lg:grid-cols-[1fr_1fr_1.4fr_auto] lg:items-end">
@@ -21,7 +21,7 @@
             <span class="font-medium">Orari, uno per riga</span>
             <textarea name="times" rows="3" required class="input font-mono" placeholder="10:00-10:15&#10;11:00-11:15&#10;12:00-12:15">{{ old('times') }}</textarea>
         </label>
-        <button type="submit" class="btn-primary">Aggiungi</button>
+        <button type="submit" class="btn-primary">Prenota la pausa</button>
     </form>
 
     <h2 class="font-display mt-10 text-xl font-bold tracking-tight">In programma</h2>
