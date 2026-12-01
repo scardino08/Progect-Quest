@@ -242,3 +242,15 @@ come classe metti IFTS e 4B
 nella sezione amministrazione metti 2 parti una per classe e li dividi in prenotazione in classe e una per portarselo a casa
 
 ---
+
+## 2026-12-01 10:14:35 CET
+
+le pause degli IFTS sono ogni ora 15 minuti dalla 2 alla
+
+---
+
+## 2026-12-01 10:14:41 CET
+
+5 ora
+
+---

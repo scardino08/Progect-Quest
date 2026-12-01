@@ -134,7 +134,7 @@ class HomeLoanTest extends TestCase
 
         $calendar = $this->actingAs($this->user)->get(route('calendar', ['classe' => $this->ifts->id]))->viewData('calendar');
         $this->assertSame(1, $calendar->cells['2026-12-01']['10:45']['free']);
-        $this->assertSame(1, $calendar->cells['2026-12-02']['13:45']['free']);
+        $this->assertSame(1, $calendar->cells['2026-12-02']['12:45']['free']);
         $this->assertSame(5, $calendar->cells['2026-12-03']['10:45']['free']);
 
         $this->actingAs($this->user)

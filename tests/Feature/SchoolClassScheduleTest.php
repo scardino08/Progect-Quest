@@ -34,16 +34,24 @@ class SchoolClassScheduleTest extends TestCase
         ]);
     }
 
-    public function test_the_lab_classes_are_ifts_and_4b_with_the_standard_breaks(): void
+    public function test_the_lab_classes_are_ifts_and_4b(): void
     {
         $this->assertSame(['3A', '4B', 'IFTS'], SchoolClass::orderBy('name')->pluck('name')->all());
 
-        foreach (['IFTS', '4B'] as $name) {
-            $this->assertSame(
-                ['08:45', '09:45', '10:45', '11:45', '12:45', '13:45'],
-                SchoolClass::firstWhere('name', $name)->slots()->keys()->all(),
-            );
-        }
+        $this->assertSame(
+            ['08:45', '09:45', '10:45', '11:45', '12:45', '13:45'],
+            SchoolClass::firstWhere('name', '4B')->slots()->keys()->all(),
+        );
+    }
+
+    public function test_ifts_has_a_15_minute_break_at_the_end_of_the_2nd_to_5th_hour(): void
+    {
+        $this->assertSame([
+            '09:45' => ['start' => '09:45', 'end' => '10:00'],
+            '10:45' => ['start' => '10:45', 'end' => '11:00'],
+            '11:45' => ['start' => '11:45', 'end' => '12:00'],
+            '12:45' => ['start' => '12:45', 'end' => '13:00'],
+        ], SchoolClass::firstWhere('name', 'IFTS')->slots()->all());
     }
 
     public function test_class_picker_is_shown_above_the_calendars(): void
