@@ -176,3 +176,9 @@ lo puoi fare te?
 sui visori metti 2 bottoni con i modelli che abbiamo e in base a quello che premi ti apre un piccolo menù dove mostra un modello 3d con sotto una piccola descrizione
 
 ---
+
+## 2026-12-01 09:23:02 CET
+
+avvia l'app
+
+---
