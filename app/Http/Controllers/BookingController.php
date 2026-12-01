@@ -4,10 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
+use App\Models\BreakSession;
 use App\Models\Headset;
-use App\Models\SchoolClass;
-use App\Support\BookingSchedule;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,47 +23,29 @@ class BookingController extends Controller
         ]);
     }
 
-    public function create(Request $request, BookingSchedule $schedule): View|RedirectResponse
+    public function create(BreakSession $breakSession): View|RedirectResponse
     {
-        $validated = $request->validate([
-            'data' => ['required', 'date_format:Y-m-d'],
-            'fascia' => ['required', 'string'],
-        ]);
-
-        $date = CarbonImmutable::parse($validated['data']);
-        $slot = $validated['fascia'];
-        $schoolClass = SchoolClass::selectedFor($request);
-        $slots = $schoolClass?->slotsOn($date) ?? $schedule->slots();
-
-        if (! $schoolClass || ! $schedule->isBookable($date, $slot, $slots)) {
-            return redirect()
-                ->route('calendar', ['settimana' => $schedule->weekStart($date)->toDateString()])
-                ->with('error', 'Questa pausa non è prenotabile.');
+        if ($breakSession->hasStarted()) {
+            return redirect()->route('breaks.index')->with('error', 'Questa pausa è già iniziata.');
         }
 
-        $times = $slots->get($slot);
-
         return view('bookings.create', [
-            'date' => $date,
-            'slot' => $slot,
-            'slotLabel' => "{$times['start']}–{$times['end']}",
-            'schoolClass' => $schoolClass,
-            'free' => Headset::query()->freeAt($date, $times['start'], $times['end'])->count(),
+            'session' => $breakSession->load('schoolClass'),
+            'free' => Headset::query()->freeAt($breakSession->date, $breakSession->start, $breakSession->end)->count(),
             'total' => Headset::active()->count(),
-            'weekStart' => $schedule->weekStart($date),
         ]);
     }
 
     /**
-     * Book the requested number of headsets, picking them at random
-     * among the ones still free for that break.
+     * Book the requested number of headsets for the break, picking them at
+     * random among the ones still free.
      */
-    public function store(StoreBookingRequest $request): RedirectResponse
+    public function store(StoreBookingRequest $request, BreakSession $breakSession): RedirectResponse
     {
         try {
-            $headsets = DB::transaction(function () use ($request) {
+            $headsets = DB::transaction(function () use ($request, $breakSession) {
                 $headsets = Headset::query()
-                    ->freeAt($request->bookingDate(), $request->slot(), $request->slotEnd())
+                    ->freeAt($breakSession->date, $breakSession->start, $breakSession->end)
                     ->inRandomOrder()
                     ->limit($request->quantity())
                     ->get();
@@ -77,11 +57,12 @@ class BookingController extends Controller
                 foreach ($headsets as $headset) {
                     Booking::create([
                         'user_id' => $request->user()->id,
-                        'school_class_id' => $request->schoolClass()->id,
+                        'school_class_id' => $breakSession->school_class_id,
+                        'break_session_id' => $breakSession->id,
                         'headset_id' => $headset->id,
-                        'date' => $request->bookingDate(),
-                        'slot' => $request->slot(),
-                        'end' => $request->slotEnd(),
+                        'date' => $breakSession->date,
+                        'slot' => $breakSession->start,
+                        'end' => $breakSession->end,
                     ]);
                 }
 

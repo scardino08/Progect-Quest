@@ -29,7 +29,7 @@
                 <span class="w-full text-xs text-ink/50 dark:text-white/50">
                     {{ $headset->bookings_count }} prenotazioni in programma
                     @unless ($headset->is_active)
-                        · non prenotabile, non compare nel calendario
+                        · non prenotabile, non viene assegnato a nessuno
                     @endunless
                 </span>
             </form>

@@ -14,7 +14,10 @@ class SchoolClassController extends Controller
     {
         return view('admin.classes', [
             'classes' => SchoolClass::query()
-                ->withCount(['bookings' => fn ($query) => $query->whereDate('date', '>=', today())])
+                ->withCount([
+                    'breakSessions' => fn ($query) => $query->whereDate('date', '>=', today()),
+                    'bookings' => fn ($query) => $query->whereDate('date', '>=', today()),
+                ])
                 ->orderBy('name')
                 ->get(),
         ]);
@@ -22,20 +25,14 @@ class SchoolClassController extends Controller
 
     public function store(SaveSchoolClassRequest $request): RedirectResponse
     {
-        $schoolClass = SchoolClass::create([
-            'name' => $request->string('name')->trim()->toString(),
-            'breaks' => $request->parsedBreaks(),
-        ]);
+        $schoolClass = SchoolClass::create(['name' => $request->string('name')->trim()->toString()]);
 
         return back()->with('status', "Classe {$schoolClass->name} aggiunta.");
     }
 
     public function update(SaveSchoolClassRequest $request, SchoolClass $schoolClass): RedirectResponse
     {
-        $schoolClass->update([
-            'name' => $request->string('name')->trim()->toString(),
-            'breaks' => $request->parsedBreaks(),
-        ]);
+        $schoolClass->update(['name' => $request->string('name')->trim()->toString()]);
 
         return back()->with('status', "Classe {$schoolClass->name} aggiornata.");
     }

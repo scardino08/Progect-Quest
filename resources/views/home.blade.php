@@ -5,16 +5,16 @@
                 Visori VR per le pause di laboratorio
             </h1>
             <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink/70 dark:text-white/70">
-                Ogni ora di laboratorio finisce con una pausa di 15 minuti. Prenota uno o più dei
-                {{ $headsets->count() }} Meta Quest per quella pausa: il calendario qui sotto mostra quali sono ancora liberi.
+                Durante le pause decise dal laboratorio puoi usare uno dei {{ $headsets->count() }} Meta Quest per quella pausa.
+                Scegli la tua classe, guarda quali pause sono in programma e prenota: il visore ti viene assegnato a caso.
             </p>
             <div class="mt-8 flex flex-wrap gap-3">
                 @auth
-                    <a href="{{ route('calendar') }}" class="btn-primary px-6 py-3 text-base">Prenota una pausa</a>
+                    <a href="#pause" class="btn-primary px-6 py-3 text-base">Prenota una pausa</a>
                     <a href="{{ route('loans.create') }}" class="btn-secondary px-6 py-3 text-base">Porta a casa un visore</a>
                 @else
                     <a href="{{ route('login') }}" class="btn-primary px-6 py-3 text-base">Accedi per prenotare</a>
-                    <a href="#calendario" class="btn-secondary px-6 py-3 text-base">Guarda il calendario</a>
+                    <a href="#pause" class="btn-secondary px-6 py-3 text-base">Guarda le pause</a>
                 @endauth
             </div>
         </div>
@@ -34,15 +34,15 @@
                                 @if ($lens === 0)
                                     <span class="text-xs text-white/60">{{ $nextFree ? 'Prossima pausa libera' : 'Nessuna pausa libera' }}</span>
                                     @if ($nextFree)
-                                        <span class="font-display mt-1 text-lg leading-tight font-bold sm:text-xl">{{ $nextFree['label'] }}</span>
+                                        <span class="font-display mt-1 text-lg leading-tight font-bold sm:text-xl">{{ $nextFree['session']->label() }}</span>
                                     @endif
                                 @else
                                     @if ($nextFree)
-                                        <span class="text-xs text-white/60 capitalize">{{ $nextFree['date']->isToday() ? 'oggi' : $nextFree['date']->translatedFormat('l j') }}</span>
+                                        <span class="text-xs text-white/60 capitalize">{{ $nextFree['session']->date->isToday() ? 'oggi' : $nextFree['session']->date->translatedFormat('l j') }}</span>
                                         <span class="font-display mt-1 text-lg leading-tight font-bold sm:text-xl">{{ $nextFree['free'] }} su {{ $headsets->count() }}</span>
                                         <span class="text-xs text-white/60">visori liberi</span>
                                     @else
-                                        <span class="text-xs text-white/60">nelle prossime due settimane</span>
+                                        <span class="text-xs text-white/60">in programma</span>
                                     @endif
                                 @endif
                             </div>
@@ -54,20 +54,23 @@
         </div>
     </section>
 
-    <section id="calendario" class="mx-auto max-w-6xl scroll-mt-24 px-4 pb-16">
-        <h2 class="font-display text-2xl font-bold tracking-tight">Prenotazioni della settimana</h2>
+    <section id="pause" class="mx-auto max-w-6xl scroll-mt-24 px-4 pb-16">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 class="font-display text-2xl font-bold tracking-tight">Prossime pause</h2>
+            @if ($hasMoreBreaks)
+                <a href="{{ route('breaks.index') }}" class="font-semibold text-iris underline-offset-4 hover:underline">Tutte le pause</a>
+            @endif
+        </div>
 
-        <x-class-picker :classes="$classes" :selected="$calendar->schoolClass" route="home" anchor="calendario" class="mt-6" />
+        <x-class-picker :classes="$classes" :selected="$schoolClass" route="home" anchor="pause" class="mt-6" />
 
-        <x-week-calendar :calendar="$calendar" route="home" anchor="calendario" class="mt-6" />
+        <x-break-list :board="$board" class="mt-6" />
 
-        <p class="mt-4 text-sm text-ink/60 dark:text-white/50">
-            @auth
-                Clicca su una pausa libera per prenotare.
-            @else
-                <a href="{{ route('login') }}" class="font-semibold text-iris underline-offset-4 hover:underline">Accedi</a> per prenotare una pausa libera.
-            @endauth
-        </p>
+        @guest
+            <p class="mt-4 text-sm text-ink/60 dark:text-white/50">
+                <a href="{{ route('login') }}" class="font-semibold text-iris underline-offset-4 hover:underline">Accedi</a> per prenotare una pausa.
+            </p>
+        @endguest
     </section>
 
     <section class="mx-auto max-w-6xl px-4 pb-20">

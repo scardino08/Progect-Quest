@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Booking;
+use App\Models\BreakSession;
 use App\Models\Headset;
 use App\Models\HomeLoan;
 use App\Models\SchoolClass;
@@ -93,8 +94,9 @@ class AdminBookingsByClassTest extends TestCase
         $this->assertTrue($loan->fresh()->isReturned());
         $this->actingAs($this->admin)->get(route('admin.bookings', ['classe' => $this->ifts->id]))->assertDontSee('Carla IFTS');
 
-        $calendar = $this->actingAs($this->admin)->get(route('calendar'))->viewData('calendar');
-        $this->assertSame(4, $calendar->cells['2026-12-01']['10:45']['free']);
+        $session = BreakSession::factory()->create(['school_class_id' => $this->ifts->id, 'date' => '2026-12-01', 'start' => '12:00', 'end' => '12:15']);
+        // Back from home: all five headsets are free for a break that day.
+        $this->actingAs(User::factory()->create())->post(route('bookings.store', $session), ['quantity' => 5])->assertSessionHasNoErrors();
     }
 
     public function test_admin_can_cancel_any_loan(): void
@@ -120,13 +122,6 @@ class AdminBookingsByClassTest extends TestCase
             ->get(route('admin.bookings', ['classe' => $this->ifts->id, 'data' => '2026-11-30']))
             ->assertDontSee('Anna IFTS')
             ->assertSee('Carla IFTS');
-    }
-
-    public function test_admin_calendar_marks_headsets_at_home(): void
-    {
-        $this->actingAs($this->admin)
-            ->get(route('admin.calendar', ['classe' => $this->ifts->id]))
-            ->assertSee('Meta Quest 3 n. 1 (a casa)');
     }
 
     public function test_dashboard_counts_headsets_at_home_today(): void

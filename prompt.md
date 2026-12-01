@@ -266,3 +266,9 @@ pause IFTS:
 pausa IFTS: - 10.00 / 10.15   11.00 / 11.15   12.00 / 12.15 questo il lunedì
 
 ---
+
+## 2026-12-01 10:23:21 CET
+
+allora togli il calendario e fai in modo che e l'amministratore a scegliere quando fare le pause
+
+---

@@ -2,26 +2,19 @@
 
 namespace App\Http\Requests;
 
+use App\Models\BreakSession;
 use App\Models\Headset;
-use App\Models\SchoolClass;
-use App\Support\BookingSchedule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\Validator;
 
 class StoreBookingRequest extends FormRequest
 {
-    protected ?SchoolClass $resolvedClass = null;
-
     /**
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
         return [
-            'date' => ['required', 'date_format:Y-m-d'],
-            'slot' => ['required', 'string'],
-            'classe' => ['nullable', 'integer', 'exists:school_classes,id'],
             'quantity' => ['required', 'integer', 'min:1'],
         ];
     }
@@ -35,8 +28,6 @@ class StoreBookingRequest extends FormRequest
             'quantity.required' => 'Scegli quanti visori ti servono.',
             'quantity.integer' => 'Scegli quanti visori ti servono.',
             'quantity.min' => 'Scegli almeno un visore.',
-            'classe.exists' => 'Classe non valida.',
-            'date.date_format' => 'Data non valida.',
         ];
     }
 
@@ -51,15 +42,15 @@ class StoreBookingRequest extends FormRequest
                     return;
                 }
 
-                $schoolClass = $this->schoolClass();
+                $session = $this->breakSession();
 
-                if (! $schoolClass || ! app(BookingSchedule::class)->isBookable($this->bookingDate(), $this->slot(), $schoolClass->slotsOn($this->bookingDate()))) {
-                    $validator->errors()->add('slot', 'Questa pausa non è prenotabile.');
+                if ($session->hasStarted()) {
+                    $validator->errors()->add('quantity', 'Questa pausa è già iniziata.');
 
                     return;
                 }
 
-                $free = Headset::query()->freeAt($this->bookingDate(), $this->slot(), $this->slotEnd())->count();
+                $free = Headset::query()->freeAt($session->date, $session->start, $session->end)->count();
 
                 if ($this->quantity() > $free) {
                     $validator->errors()->add('quantity', match ($free) {
@@ -72,28 +63,9 @@ class StoreBookingRequest extends FormRequest
         ];
     }
 
-    /**
-     * The class booking the break: the one sent with the form, otherwise
-     * the one chosen above the calendar.
-     */
-    public function schoolClass(): ?SchoolClass
+    public function breakSession(): BreakSession
     {
-        return $this->resolvedClass ??= SchoolClass::selectedFor($this);
-    }
-
-    public function bookingDate(): Carbon
-    {
-        return $this->date('date', 'Y-m-d')->startOfDay();
-    }
-
-    public function slot(): string
-    {
-        return $this->string('slot')->toString();
-    }
-
-    public function slotEnd(): string
-    {
-        return $this->schoolClass()->slotsOn($this->bookingDate())->get($this->slot())['end'];
+        return $this->route('breakSession');
     }
 
     public function quantity(): int

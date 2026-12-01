@@ -22,7 +22,7 @@
                 </a>
                 <nav class="flex flex-wrap items-center gap-1 text-sm">
                     @auth
-                        <x-nav-link route="calendar">Calendario</x-nav-link>
+                        <x-nav-link route="breaks.index">Pause</x-nav-link>
                         <x-nav-link route="bookings.index">Le mie prenotazioni</x-nav-link>
                         @can('admin')
                             <x-nav-link route="admin.dashboard" active="admin.*">Amministrazione</x-nav-link>

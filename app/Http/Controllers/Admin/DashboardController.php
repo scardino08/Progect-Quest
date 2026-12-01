@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\BreakSession;
 use App\Models\Headset;
 use App\Models\HomeLoan;
 use App\Models\User;
@@ -45,7 +46,7 @@ class DashboardController extends Controller
                 'headsetsTotal' => $usage->count(),
                 'users' => User::query()->count(),
             ],
-            'isBookableToday' => $schedule->isBookableDay($today),
+            'breaksToday' => BreakSession::query()->whereDate('date', $today)->count(),
             'todayBookings' => $todayBookings,
             'usage' => $usage,
             'usageMax' => max(1, (int) $usage->max('recent_bookings_count')),

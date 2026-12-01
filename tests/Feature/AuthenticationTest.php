@@ -135,10 +135,10 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->get(route('calendar'))->assertRedirect(route('login'));
+        $this->get(route('bookings.index'))->assertRedirect(route('login'));
 
         $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
-            ->assertRedirect(route('calendar'));
+            ->assertRedirect(route('bookings.index'));
     }
 
     public function test_user_can_log_out(): void

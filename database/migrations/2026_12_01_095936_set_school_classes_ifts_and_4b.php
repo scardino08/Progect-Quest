@@ -1,6 +1,5 @@
 <?php
 
-use App\Support\BookingSchedule;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -10,6 +9,18 @@ use Illuminate\Support\Facades\DB;
  */
 return new class extends Migration
 {
+    /**
+     * The standard lab breaks at the time of this migration.
+     */
+    private const STANDARD_BREAKS = [
+        ['start' => '08:45', 'end' => '09:00'],
+        ['start' => '09:45', 'end' => '10:00'],
+        ['start' => '10:45', 'end' => '11:00'],
+        ['start' => '11:45', 'end' => '12:00'],
+        ['start' => '12:45', 'end' => '13:00'],
+        ['start' => '13:45', 'end' => '14:00'],
+    ];
+
     /**
      * Run the migrations.
      */
@@ -24,7 +35,7 @@ return new class extends Migration
             if (DB::table('school_classes')->where('name', $name)->doesntExist()) {
                 DB::table('school_classes')->insert([
                     'name' => $name,
-                    'breaks' => json_encode((new BookingSchedule)->slots()->values()->all()),
+                    'breaks' => json_encode(self::STANDARD_BREAKS),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);

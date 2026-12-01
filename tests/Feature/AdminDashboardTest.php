@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Booking;
+use App\Models\BreakSession;
 use App\Models\Headset;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -55,6 +56,7 @@ class AdminDashboardTest extends TestCase
 
     public function test_dashboard_lists_todays_bookings_by_break(): void
     {
+        BreakSession::factory()->create(['date' => '2026-11-30', 'start' => '11:45', 'end' => '12:00']);
         $user = User::factory()->create(['name' => 'Giulia Verdi']);
         Booking::factory()->for($user)->create([
             'headset_id' => Headset::where('name', 'Meta Quest 2')->value('id'), 'date' => '2026-11-30', 'slot' => '11:45',
@@ -71,14 +73,17 @@ class AdminDashboardTest extends TestCase
 
     public function test_dashboard_says_when_there_are_no_bookings_today(): void
     {
+        BreakSession::factory()->create(['date' => '2026-11-30', 'start' => '11:45', 'end' => '12:00']);
+
         $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertSee('Nessuna prenotazione per oggi.');
     }
 
-    public function test_dashboard_says_when_the_lab_is_closed(): void
+    public function test_dashboard_says_when_there_are_no_breaks_today(): void
     {
-        $this->travelTo('2026-12-05 10:00:00');
-
-        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertSee('Oggi il laboratorio è chiuso.');
+        $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertSee('Oggi non ci sono pause.')
+            ->assertSee(route('admin.breaks.index'));
     }
 
     public function test_dashboard_shows_the_usage_of_each_headset_over_the_last_30_days(): void

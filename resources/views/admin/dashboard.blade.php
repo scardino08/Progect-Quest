@@ -26,8 +26,8 @@
                 <p class="text-sm text-ink/60 capitalize dark:text-white/60">{{ today()->translatedFormat('l j F') }}</p>
             </div>
 
-            @if (! $isBookableToday)
-                <p class="mt-6 text-ink/60 dark:text-white/60">Oggi il laboratorio è chiuso.</p>
+            @if ($breaksToday === 0)
+                <p class="mt-6 text-ink/60 dark:text-white/60">Oggi non ci sono pause. <a href="{{ route('admin.breaks.index') }}" class="font-semibold text-iris underline-offset-4 hover:underline">Aggiungine una</a>.</p>
             @else
                 @if ($todayBookings->isEmpty())
                     <p class="mt-6 text-ink/60 dark:text-white/60">Nessuna prenotazione per oggi.</p>

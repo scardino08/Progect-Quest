@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Support\BookingSchedule;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'school_class_id', 'headset_id', 'date', 'slot', 'end'])]
+#[Fillable(['user_id', 'school_class_id', 'break_session_id', 'headset_id', 'date', 'slot', 'end'])]
 class Booking extends Model
 {
     /** @use HasFactory<BookingFactory> */
@@ -41,6 +41,14 @@ class Booking extends Model
     public function schoolClass(): BelongsTo
     {
         return $this->belongsTo(SchoolClass::class);
+    }
+
+    /**
+     * @return BelongsTo<BreakSession, $this>
+     */
+    public function breakSession(): BelongsTo
+    {
+        return $this->belongsTo(BreakSession::class);
     }
 
     /**
@@ -91,11 +99,11 @@ class Booking extends Model
 
     public function slotLabel(): string
     {
-        return $this->end ? "{$this->slot}–{$this->end}" : app(BookingSchedule::class)->slotLabel($this->slot);
+        return "{$this->slot}–{$this->end}";
     }
 
     public function hasStarted(): bool
     {
-        return app(BookingSchedule::class)->hasStarted($this->date, $this->slot);
+        return CarbonImmutable::parse($this->date->toDateString().' '.$this->slot)->lte(now());
     }
 }

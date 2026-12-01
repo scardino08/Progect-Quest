@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Booking;
+use App\Models\BreakSession;
 use App\Models\Headset;
 use App\Models\HomeLoan;
 use App\Models\SchoolClass;
@@ -106,7 +107,7 @@ class HomeLoanTest extends TestCase
             'starts in the past' => [['start_date' => '2026-11-27'], 'start_date'],
             'ends before it starts' => [['end_date' => '2026-11-30'], 'end_date'],
             'longer than 7 days' => [['end_date' => '2026-12-08'], 'end_date'],
-            'too far ahead' => [['start_date' => '2027-01-15', 'end_date' => '2027-01-16'], 'start_date'],
+            'too far ahead' => [['start_date' => '2027-03-15', 'end_date' => '2027-03-16'], 'start_date'],
         ];
     }
 
@@ -131,15 +132,14 @@ class HomeLoanTest extends TestCase
         foreach (Headset::orderBy('name')->take(4)->get() as $headset) {
             HomeLoan::factory()->create(['headset_id' => $headset->id, 'start_date' => '2026-12-01', 'end_date' => '2026-12-02']);
         }
-
-        $calendar = $this->actingAs($this->user)->get(route('calendar', ['classe' => $this->ifts->id]))->viewData('calendar');
-        $this->assertSame(1, $calendar->cells['2026-12-01']['10:45']['free']);
-        $this->assertSame(1, $calendar->cells['2026-12-02']['12:45']['free']);
-        $this->assertSame(5, $calendar->cells['2026-12-03']['10:45']['free']);
+        $during = BreakSession::factory()->create(['school_class_id' => $this->ifts->id, 'date' => '2026-12-02']);
+        $after = BreakSession::factory()->create(['school_class_id' => $this->ifts->id, 'date' => '2026-12-03']);
 
         $this->actingAs($this->user)
-            ->post(route('bookings.store'), ['date' => '2026-12-01', 'slot' => '10:45', 'classe' => $this->ifts->id, 'quantity' => 2])
+            ->post(route('bookings.store', $during), ['quantity' => 2])
             ->assertSessionHasErrors(['quantity' => 'In questa pausa è libero solo 1 visore.']);
+
+        $this->actingAs($this->user)->post(route('bookings.store', $after), ['quantity' => 5])->assertSessionHasNoErrors();
     }
 
     public function test_my_bookings_lists_my_loans(): void
