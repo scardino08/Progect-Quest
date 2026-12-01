@@ -308,3 +308,8 @@ metti 2 controller
 se ti do un modello 3d in zip lo pupoi mettere?
 
 ---
+## 2026-12-01 10:46:42 CET
+
+testa il lavoro con utenti finti e tutto il resto
+
+---
