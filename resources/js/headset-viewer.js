@@ -287,7 +287,11 @@ function addStraps(group, body, materials, spec) {
 /* Controllers                                                        */
 /* ------------------------------------------------------------------ */
 
-function buildController(materials, { ring }) {
+/**
+ * A Touch controller. hand is 1 for the right one and -1 for the left one,
+ * which is its mirror image: thumbstick on the other side, ring facing out.
+ */
+function buildController(materials, { ring, hand = 1 }) {
     const controller = new Group();
 
     // Grip.
@@ -304,11 +308,13 @@ function buildController(materials, { ring }) {
     face.rotation.x = 0.25;
     face.position.set(0, 0.145, -0.03);
     // Thumbstick.
-    face.add(at(new Mesh(new CylinderGeometry(0.015, 0.02, 0.05, 16), materials.sensor), -0.05, 0.02, 0.02));
-    face.add(at(new Mesh(new CylinderGeometry(0.045, 0.045, 0.02, 24), materials.sensor), -0.05, 0.05, 0.02));
-    // A and B buttons.
-    face.add(at(new Mesh(new CylinderGeometry(0.026, 0.026, 0.02, 24), materials.sensor), 0.06, 0.005, 0.06));
-    face.add(at(new Mesh(new CylinderGeometry(0.026, 0.026, 0.02, 24), materials.sensor), 0.07, 0.005, -0.02));
+    face.add(at(new Mesh(new CylinderGeometry(0.015, 0.02, 0.05, 16), materials.sensor), -0.05 * hand, 0.02, 0.02));
+    face.add(at(new Mesh(new CylinderGeometry(0.045, 0.045, 0.02, 24), materials.sensor), -0.05 * hand, 0.05, 0.02));
+    // Face buttons: A and B on the right controller, X and Y on the left one.
+    face.add(at(new Mesh(new CylinderGeometry(0.026, 0.026, 0.02, 24), materials.sensor), 0.06 * hand, 0.005, 0.06));
+    face.add(at(new Mesh(new CylinderGeometry(0.026, 0.026, 0.02, 24), materials.sensor), 0.07 * hand, 0.005, -0.02));
+    // Menu button, smaller, below the thumbstick.
+    face.add(at(new Mesh(new CylinderGeometry(0.014, 0.014, 0.015, 16), materials.sensor), -0.02 * hand, 0.005, 0.085));
     controller.add(face);
 
     // Trigger.
@@ -316,11 +322,16 @@ function buildController(materials, { ring }) {
     trigger.rotation.x = 0.9;
     controller.add(at(trigger, 0, 0.0, 0.13));
 
+    // Grip button on the inner side of the handle.
+    const gripButton = new Mesh(new CapsuleGeometry(0.025, 0.08, 6, 12), materials.sensor);
+    gripButton.rotation.x = 0.35;
+    controller.add(at(gripButton, -0.075 * hand, -0.14, 0.06));
+
     if (ring) {
         // Tracking ring looping over the hand (Quest 2 Touch).
         const trackingRing = new Mesh(new TorusGeometry(0.21, 0.032, 16, 64), materials.trim);
-        trackingRing.rotation.set(0.15, 0, 0.35);
-        controller.add(at(trackingRing, 0.06, 0.12, -0.1));
+        trackingRing.rotation.set(0.15, 0, 0.35 * hand);
+        controller.add(at(trackingRing, 0.06 * hand, 0.12, -0.1));
     }
 
     return controller;
@@ -385,7 +396,7 @@ const MODELS = {
 };
 
 /**
- * Build the headset and its controller.
+ * Build the headset and its two controllers.
  *
  * @param {'quest-2'|'quest-3'} key
  */
@@ -407,11 +418,14 @@ export function buildHeadset(key) {
     addStraps(headset, spec.body, materials, spec);
     model.add(headset);
 
-    const controller = buildController(materials, { ring: spec.ringController });
-    controller.position.set(spec.body.width / 2 + 0.55, -0.42, 0.55);
-    controller.rotation.y = -0.6;
-    controller.scale.setScalar(1.35);
-    model.add(controller);
+    // Right and left controller, one on each side, turned slightly inwards.
+    for (const hand of [1, -1]) {
+        const controller = buildController(materials, { ring: spec.ringController, hand });
+        controller.position.set(hand * (spec.body.width / 2 + 0.5), -0.45, 0.55);
+        controller.rotation.y = -0.55 * hand;
+        controller.scale.setScalar(1.3);
+        model.add(controller);
+    }
 
     return model;
 }

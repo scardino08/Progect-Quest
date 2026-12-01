@@ -296,3 +296,9 @@ metti le immagini per mostrare il gioco
 le due palle in alto toglile e metti un modello 3d del visore
 
 ---
+
+## 2026-12-01 10:42:23 CET
+
+metti 2 controller
+
+---
