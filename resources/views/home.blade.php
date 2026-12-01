@@ -1,7 +1,7 @@
 <x-layouts.app>
     <section class="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-16 lg:grid-cols-[1.1fr_1fr] lg:pt-20">
         <div class="animate-rise">
-            <h1 class="font-display text-4xl leading-[1.1] font-bold tracking-tight text-balance sm:text-5xl">
+            <h1 class="font-display text-4xl leading-[1.02] font-extrabold tracking-tight text-balance [font-stretch:125%] sm:text-6xl">
                 Visori VR per le pause di laboratorio
             </h1>
             <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink/70 dark:text-white/70">
@@ -21,8 +21,6 @@
 
         {{-- A 3D headset, with the next free break below it. --}}
         <div class="animate-rise relative mx-auto w-full max-w-lg [animation-delay:150ms]">
-            <div class="bg-lens absolute inset-x-8 top-10 bottom-24 rounded-full opacity-30 blur-3xl dark:opacity-40" aria-hidden="true"></div>
-
             <div class="hero-headset relative aspect-[5/4]" data-headset-hero="quest-3" role="img" aria-label="Modello 3D di un visore Meta Quest 3 che ruota">
                 <div class="hero-headset-placeholder absolute inset-0 flex items-center justify-center" aria-hidden="true">
                     <x-logo class="h-16 w-auto animate-pulse opacity-60" />
@@ -32,22 +30,22 @@
                 </p>
             </div>
 
-            <div class="card relative mx-auto -mt-4 flex max-w-sm items-center gap-4 px-5 py-4">
-                <span class="bg-lens flex size-11 shrink-0 items-center justify-center rounded-2xl text-white" aria-hidden="true">
+            <div class="post-it relative mx-auto -mt-6 flex max-w-xs items-center gap-4 px-5 py-4">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-current" aria-hidden="true">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                 </span>
                 @if ($nextFree)
                     <div>
-                        <p class="text-xs text-ink/60 dark:text-white/60">Prossima pausa libera{{ $schoolClass ? ', '.$schoolClass->name : '' }}</p>
+                        <p class="text-xs text-[#2a2410]/70">Prossima pausa libera{{ $schoolClass ? ', '.$schoolClass->name : '' }}</p>
                         <p class="font-display text-lg leading-tight font-bold">
                             {{ $nextFree['session']->label() }}
-                            <span class="text-sm font-semibold text-ink/60 dark:text-white/60">{{ $nextFree['session']->date->isToday() ? 'oggi' : $nextFree['session']->date->translatedFormat('l j') }}</span>
+                            <span class="text-sm font-semibold text-[#2a2410]/70">{{ $nextFree['session']->date->isToday() ? 'oggi' : $nextFree['session']->date->translatedFormat('l j') }}</span>
                         </p>
-                        <p class="text-xs text-ink/60 dark:text-white/60">{{ $nextFree['free'] }} su {{ $headsets->count() }} visori liberi</p>
+                        <p class="text-xs text-[#2a2410]/70">{{ $nextFree['free'] }} su {{ $headsets->count() }} visori liberi</p>
                     </div>
                 @else
                     <div>
-                        <p class="text-xs text-ink/60 dark:text-white/60">Prossima pausa libera</p>
+                        <p class="text-xs text-[#2a2410]/70">Prossima pausa libera</p>
                         <p class="font-semibold">Nessuna pausa libera in programma</p>
                     </div>
                 @endif
@@ -81,9 +79,9 @@
         <div class="mt-6 grid gap-4 sm:grid-cols-2">
             @foreach ($models as $model)
                 <button type="button" data-open-dialog="modello-{{ $model['key'] }}" aria-haspopup="dialog"
-                        class="card group flex items-center gap-5 p-5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-iris/50 hover:shadow-xl hover:shadow-iris/15">
-                    <span class="bg-lens flex size-16 shrink-0 items-center justify-center rounded-2xl shadow-lg shadow-iris/25 transition-transform duration-300 group-hover:rotate-6">
-                        <x-logo class="h-6 w-auto brightness-0 invert" />
+                        class="card group flex items-center gap-5 p-5 text-left transition duration-150 hover:border-iris">
+                    <span class="flex size-16 shrink-0 items-center justify-center rounded-md border border-ink/15 dark:border-white/15">
+                        <x-logo class="h-7 w-auto" />
                     </span>
                     <span class="grow">
                         <span class="font-display block text-lg font-bold">{{ $model['name'] }}</span>
@@ -91,7 +89,7 @@
                             {{ $model['count'] === 1 ? '1 visore' : $model['count'].' visori' }} nel laboratorio
                         </span>
                     </span>
-                    <span class="rounded-full border border-ink/10 px-3 py-1.5 text-sm font-semibold transition group-hover:border-iris group-hover:bg-iris group-hover:text-white dark:border-white/15">
+                    <span class="rounded-md border border-ink/20 px-3 py-1.5 text-sm font-bold text-iris transition group-hover:border-iris dark:border-white/20">
                         Vedi in 3D
                     </span>
                 </button>
@@ -101,7 +99,7 @@
         @foreach ($models as $model)
             <dialog id="modello-{{ $model['key'] }}" aria-labelledby="modello-{{ $model['key'] }}-titolo"
                     class="m-auto w-[min(34rem,calc(100%-2rem))] bg-transparent p-0 text-ink backdrop:bg-night/60 backdrop:backdrop-blur-sm open:animate-pop dark:text-white">
-                <div class="card overflow-hidden bg-white/90 dark:bg-night/90">
+                <div class="card overflow-hidden bg-mist dark:bg-night">
                     <div class="flex items-center justify-between gap-4 px-5 pt-4">
                         <h3 id="modello-{{ $model['key'] }}-titolo" class="font-display text-lg font-bold">{{ $model['name'] }}</h3>
                         <form method="dialog">
@@ -111,7 +109,7 @@
                         </form>
                     </div>
 
-                    <div class="relative mx-5 mt-4 aspect-[4/3] overflow-hidden rounded-2xl bg-gradient-to-br from-iris/15 via-lumen/10 to-flare/15"
+                    <div class="relative mx-5 mt-4 aspect-[4/3] overflow-hidden rounded-md border border-ink/10 bg-[linear-gradient(var(--grid-line)_1px,transparent_1px),linear-gradient(90deg,var(--grid-line)_1px,transparent_1px)] bg-[size:24px_24px] dark:border-white/10"
                          data-headset-viewer="{{ $model['key'] }}">
                         <p data-viewer-fallback class="absolute inset-0 hidden items-center justify-center p-6 text-center text-sm text-ink/60 [&:not(.hidden)]:flex dark:text-white/60">
                             Anteprima 3D non disponibile su questo dispositivo.

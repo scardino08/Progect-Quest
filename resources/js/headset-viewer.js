@@ -137,9 +137,9 @@ function shadowTexture() {
     canvas.width = canvas.height = size;
     const context = canvas.getContext('2d');
     const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    gradient.addColorStop(0, 'rgba(22, 24, 58, 0.45)');
-    gradient.addColorStop(0.6, 'rgba(22, 24, 58, 0.12)');
-    gradient.addColorStop(1, 'rgba(22, 24, 58, 0)');
+    gradient.addColorStop(0, 'rgba(26, 34, 51, 0.45)');
+    gradient.addColorStop(0.6, 'rgba(26, 34, 51, 0.12)');
+    gradient.addColorStop(1, 'rgba(26, 34, 51, 0)');
     context.fillStyle = gradient;
     context.fillRect(0, 0, size, size);
     return new CanvasTexture(canvas);
@@ -463,11 +463,11 @@ export function mountHeadset(container, key, { interactive = true, autoRotateSpe
     const keyLight = new DirectionalLight(0xffffff, 1.6);
     keyLight.position.set(3, 5, 5);
     scene.add(keyLight);
-    // Rim lights in the lens colours.
-    const violet = new DirectionalLight(0x7c5cff, 2.2);
+    // Rim lights in biro blue and highlighter yellow.
+    const violet = new DirectionalLight(0x2340b8, 2.2);
     violet.position.set(-5, 1.5, -4);
     scene.add(violet);
-    const cyan = new DirectionalLight(0x22d3ee, 1.6);
+    const cyan = new DirectionalLight(0xffe45c, 1.4);
     cyan.position.set(5, -1, -3);
     scene.add(cyan);
 

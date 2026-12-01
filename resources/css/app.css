@@ -3,27 +3,43 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * "Quaderno e lavagna": by day the app is a squared school notebook
+ * (paper, blue biro, yellow highlighter, red margin); by night it is the
+ * classroom blackboard (green slate, white and yellow chalk).
+ */
 @theme {
-    --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
-    --font-display: 'Unbounded', 'Figtree', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-display: 'Archivo', 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
 
-    /* Lens coating: the iridescent hues of a VR lens. */
-    --color-iris: #7c5cff;
-    --color-lumen: #22d3ee;
-    --color-flare: #f472b6;
+    /* Biro blue: links, primary actions, the headset's colour. */
+    --color-iris: #2340b8;
+    /* "Libero": free headsets and open breaks. */
+    --color-lumen: #1f8a4c;
+    /* Fuchsia highlighter: what is yours. */
+    --color-flare: #c8246b;
+    /* Yellow highlighter and the red notebook margin. */
+    --color-marker: #ffe45c;
+    --color-margin: #e5534b;
 
-    /* Base. */
-    --color-night: #0e1030;
-    --color-mist: #f5f6fb;
-    --color-ink: #16183a;
+    /* Paper, ink and blackboard. */
+    --color-mist: #fbfcfe;
+    --color-ink: #1a2233;
+    --color-night: #1d2b26;
 
-    --animate-rise: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    --animate-pop: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    /* Paper corners, not pills. */
+    --radius-lg: 0.375rem;
+    --radius-xl: 0.375rem;
+    --radius-2xl: 0.5rem;
+    --radius-3xl: 0.625rem;
+
+    --animate-rise: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    --animate-pop: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
     @keyframes rise {
         from {
             opacity: 0;
-            transform: translateY(24px) scale(0.97);
+            transform: translateY(12px);
         }
     }
 
@@ -36,23 +52,79 @@
 }
 
 @layer base {
+    :root {
+        --grid-line: rgb(35 64 184 / 0.09);
+        --grid-size: 24px;
+        --cover: #2340b8;
+        --sheet: #ffffff;
+        --sheet-border: #d6deeb;
+        --button: #2340b8;
+        --button-hover: #1a3092;
+        --button-text: #ffffff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --color-iris: #9db7ff;
+            --color-lumen: #7fe0a4;
+            --color-flare: #ff8fc0;
+            --color-ink: #eef2ea;
+            --grid-line: rgb(238 242 234 / 0.045);
+            --cover: #2c4f7c;
+            --sheet: rgb(255 255 255 / 0.035);
+            --sheet-border: rgb(238 242 234 / 0.12);
+            --button: #ffe45c;
+            --button-hover: #fff09a;
+            --button-text: #1d2b26;
+        }
+    }
+
     body {
         background-color: var(--color-mist);
         background-image:
-            radial-gradient(60rem 40rem at 10% -10%, color-mix(in oklab, var(--color-iris) 16%, transparent), transparent 70%),
-            radial-gradient(50rem 30rem at 100% 0%, color-mix(in oklab, var(--color-lumen) 14%, transparent), transparent 70%),
-            radial-gradient(40rem 30rem at 50% 110%, color-mix(in oklab, var(--color-flare) 10%, transparent), transparent 70%);
-        background-attachment: fixed;
+            linear-gradient(var(--grid-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+        background-size: var(--grid-size) var(--grid-size);
+        background-position: -1px -1px;
+    }
+
+    /* The red margin of the notebook, down the left edge. */
+    body::before {
+        content: '';
+        position: fixed;
+        inset-block: 0;
+        left: clamp(0.5rem, 3vw, 3rem);
+        width: 2px;
+        background: color-mix(in oklab, var(--color-margin) 55%, transparent);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    @media (width < 40rem) {
+        body::before {
+            display: none;
+        }
     }
 
     @media (prefers-color-scheme: dark) {
         body {
             background-color: var(--color-night);
-            background-image:
-                radial-gradient(60rem 40rem at 10% -10%, color-mix(in oklab, var(--color-iris) 30%, transparent), transparent 70%),
-                radial-gradient(50rem 30rem at 100% 0%, color-mix(in oklab, var(--color-lumen) 18%, transparent), transparent 70%),
-                radial-gradient(40rem 30rem at 50% 110%, color-mix(in oklab, var(--color-flare) 16%, transparent), transparent 70%);
         }
+
+        body::before {
+            display: none;
+        }
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-stretch: 112%;
+    }
+
+    ::selection {
+        background: var(--color-marker);
+        color: #1a2233;
     }
 
     :focus-visible {
@@ -71,49 +143,77 @@
     }
 }
 
-/* Iridescent gradient used for the brand, primary actions and highlights. */
+/* The notebook cover: solid biro blue with its own faint squares. */
 @utility bg-lens {
-    background-image: linear-gradient(120deg, var(--color-iris), var(--color-lumen) 55%, var(--color-flare));
+    background-color: var(--cover);
+    background-image:
+        linear-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(255 255 255 / 0.08) 1px, transparent 1px);
+    background-size: 12px 12px;
 }
 
 @utility text-lens {
-    background-image: linear-gradient(120deg, var(--color-iris), var(--color-lumen) 55%, var(--color-flare));
-    background-clip: text;
-    color: transparent;
+    color: var(--color-iris);
+}
+
+/* A stroke of yellow highlighter behind the text. */
+@utility marker {
+    background-image: linear-gradient(transparent 45%, color-mix(in oklab, var(--color-marker) 85%, transparent) 45%, color-mix(in oklab, var(--color-marker) 85%, transparent) 92%, transparent 92%);
 }
 
 @utility btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-bold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility btn-primary {
-    @apply btn bg-lens bg-[length:200%_100%] bg-left text-white shadow-[0_8px_24px_-8px_var(--color-iris)] hover:bg-right hover:shadow-[0_10px_30px_-6px_var(--color-iris)] active:scale-[0.98];
-    transition-property: background-position, box-shadow, transform;
-    transition-duration: 400ms, 200ms, 100ms;
+    @apply btn active:translate-y-px;
+    background-color: var(--button);
+    color: var(--button-text);
+    box-shadow: 0 2px 0 color-mix(in oklab, var(--button) 60%, black);
+
+    &:hover {
+        background-color: var(--button-hover);
+    }
 }
 
 @utility btn-secondary {
-    @apply btn border border-ink/10 bg-white/70 text-ink backdrop-blur hover:border-iris/40 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:border-iris/50 dark:hover:bg-white/10;
+    @apply btn border border-ink/20 text-ink hover:border-iris hover:text-iris dark:border-white/20 dark:text-white;
+    background-color: var(--sheet);
 }
 
 @utility btn-danger {
-    @apply btn border border-rose-300/70 bg-white/70 text-rose-600 hover:bg-rose-50 dark:border-rose-400/30 dark:bg-white/5 dark:text-rose-300 dark:hover:bg-rose-500/10;
+    @apply btn border border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-400/30 dark:text-rose-300 dark:hover:bg-rose-500/10;
+    background-color: var(--sheet);
 }
 
+/* A sheet of paper laid on the notebook. */
 @utility card {
-    @apply rounded-3xl border border-white/70 bg-white/65 shadow-[0_20px_50px_-30px_rgb(22_24_58/0.35)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none;
+    @apply rounded-lg border;
+    background-color: var(--sheet);
+    border-color: var(--sheet-border);
+    box-shadow: 0 1px 0 rgb(26 34 51 / 0.05);
 }
 
 @utility input {
-    @apply rounded-xl border border-ink/10 bg-white/80 px-3.5 py-2.5 text-sm text-ink transition outline-none placeholder:text-ink/40 focus:border-iris focus:ring-4 focus:ring-iris/15 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-white/30;
+    @apply rounded-md border border-ink/20 px-3.5 py-2.5 text-sm text-ink transition outline-none placeholder:text-ink/40 focus:border-iris focus:ring-3 focus:ring-marker/70 dark:border-white/20 dark:text-white dark:placeholder:text-white/35;
+    background-color: var(--sheet);
+}
+
+/* The "next free break" note stuck on the page. */
+@utility post-it {
+    @apply rounded-sm text-[#2a2410];
+    background-color: var(--color-marker);
+    box-shadow: 0 10px 18px -12px rgb(26 34 51 / 0.45);
+    transform: rotate(-1.5deg);
 }
 
 /* Games page: genre chips and cards that tilt towards the pointer. */
 @utility game-chip {
-    @apply inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-4 py-2 text-sm font-semibold backdrop-blur transition duration-200 hover:border-iris/50 dark:border-white/10 dark:bg-white/5;
+    @apply inline-flex items-center gap-2 rounded-md border border-ink/20 px-4 py-2 text-sm font-bold transition duration-150 hover:border-iris dark:border-white/20;
+    background-color: var(--sheet);
 
     &[aria-pressed='true'] {
-        @apply border-transparent bg-ink text-white shadow-lg shadow-iris/20 dark:bg-white dark:text-ink;
+        @apply border-ink bg-marker text-[#1a2233] dark:border-marker;
     }
 }
 
@@ -121,7 +221,7 @@
     @apply rounded-full bg-ink/10 px-1.5 text-xs tabular-nums dark:bg-white/15;
 
     [aria-pressed='true'] > & {
-        @apply bg-white/20 dark:bg-ink/15;
+        @apply bg-[#1a2233]/10;
     }
 }
 
@@ -147,49 +247,24 @@
     }
 
     .game-card:hover .game-card-inner {
-        box-shadow: 0 30px 60px -30px color-mix(in oklab, var(--to) 60%, transparent);
+        box-shadow: 0 6px 0 -1px var(--to);
     }
 
     .game-card.is-tilting .game-card-inner {
         transition: transform 0.08s linear, box-shadow 0.3s ease;
     }
 
+    /* Each genre is a coloured exercise-book cover with its squares. */
     .game-cover {
-        background:
-            radial-gradient(circle at 20% 20%, color-mix(in oklab, white 35%, transparent), transparent 45%),
-            linear-gradient(135deg, var(--from), var(--to));
+        background-color: var(--from);
+        background-image:
+            linear-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px),
+            linear-gradient(90deg, rgb(255 255 255 / 0.12) 1px, transparent 1px);
+        background-size: 16px 16px;
     }
 
     .game-orb {
-        position: absolute;
-        border-radius: 9999px;
-        filter: blur(24px);
-        opacity: 0.7;
-        transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    .game-orb-a {
-        width: 55%;
-        aspect-ratio: 1;
-        left: -10%;
-        bottom: -30%;
-        background: var(--from);
-    }
-
-    .game-orb-b {
-        width: 45%;
-        aspect-ratio: 1;
-        right: -10%;
-        top: -25%;
-        background: color-mix(in oklab, var(--to) 70%, white);
-    }
-
-    .game-card:hover .game-orb-a {
-        transform: translate(25%, -20%) scale(1.15);
-    }
-
-    .game-card:hover .game-orb-b {
-        transform: translate(-20%, 25%) scale(1.1);
+        display: none;
     }
 
     .game-icon {

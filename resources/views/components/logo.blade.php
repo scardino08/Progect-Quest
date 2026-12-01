@@ -1,15 +1,7 @@
-{{-- Two lenses of a headset, filled with the lens gradient. --}}
+{{-- A headset drawn in biro blue, with a stroke of yellow highlighter. --}}
 <svg {{ $attributes->merge(['viewBox' => '0 0 40 24', 'aria-hidden' => 'true']) }}>
-    <defs>
-        <linearGradient id="logo-lens" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#7c5cff" />
-            <stop offset=".55" stop-color="#22d3ee" />
-            <stop offset="1" stop-color="#f472b6" />
-        </linearGradient>
-    </defs>
-    <rect x="1" y="1" width="38" height="22" rx="11" fill="url(#logo-lens)" />
-    <circle cx="12" cy="12" r="6.5" fill="white" fill-opacity=".9" />
-    <circle cx="28" cy="12" r="6.5" fill="white" fill-opacity=".9" />
-    <circle cx="13.5" cy="10.5" r="2" fill="#7c5cff" fill-opacity=".5" />
-    <circle cx="29.5" cy="10.5" r="2" fill="#22d3ee" fill-opacity=".6" />
+    <rect x="3" y="15" width="34" height="7" rx="1" fill="#ffe45c" />
+    <rect x="1.5" y="2.5" width="37" height="18" rx="5" fill="#2340b8" stroke="#1a2233" stroke-width="1.5" />
+    <rect x="6" y="6.5" width="11" height="10" rx="2.5" fill="#fbfcfe" />
+    <rect x="23" y="6.5" width="11" height="10" rx="2.5" fill="#fbfcfe" />
 </svg>

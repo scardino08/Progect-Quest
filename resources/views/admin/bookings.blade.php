@@ -5,11 +5,11 @@
             @php($isCurrent = $class->is($schoolClass))
             <a href="{{ route('admin.bookings', ['classe' => $class->id, 'data' => $date ?: null]) }}" @if ($isCurrent) aria-current="page" @endif @class([
                 'flex items-center gap-3 rounded-2xl border px-4 py-2.5 transition',
-                'border-iris bg-iris text-white shadow-lg shadow-iris/25' => $isCurrent,
+                'border-ink bg-marker text-[#1a2233] dark:border-marker' => $isCurrent,
                 'border-ink/10 bg-white/60 hover:border-iris/50 dark:border-white/10 dark:bg-white/5' => ! $isCurrent,
             ])>
                 <span class="font-display text-lg font-bold">{{ $class->name }}</span>
-                <span @class(['text-xs', 'text-white/80' => $isCurrent, 'text-ink/50 dark:text-white/50' => ! $isCurrent])>
+                <span @class(['text-xs', 'text-[#1a2233]/70' => $isCurrent, 'text-ink/50 dark:text-white/50' => ! $isCurrent])>
                     {{ $class->bookings_count }} in classe, {{ $class->home_loans_count }} a casa
                 </span>
             </a>

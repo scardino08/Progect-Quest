@@ -28,7 +28,7 @@
                                 <label class="cursor-pointer">
                                     <input type="radio" name="quantity" value="{{ $quantity }}" class="peer sr-only"
                                            @checked((int) old('quantity', 1) === $quantity)>
-                                    <span class="font-display flex size-14 items-center justify-center rounded-2xl border border-ink/10 bg-white/60 text-xl font-bold transition duration-200 peer-checked:border-iris peer-checked:bg-iris peer-checked:text-white peer-checked:shadow-lg peer-checked:shadow-iris/30 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-iris hover:border-iris/50 dark:border-white/10 dark:bg-white/5">
+                                    <span class="font-display flex size-14 items-center justify-center rounded-2xl border border-ink/10 bg-white/60 text-xl font-bold transition duration-200 peer-checked:border-ink peer-checked:bg-marker peer-checked:text-[#1a2233] dark:peer-checked:border-marker peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-iris hover:border-iris/50 dark:border-white/10 dark:bg-white/5">
                                         {{ $quantity }}
                                     </span>
                                 </label>

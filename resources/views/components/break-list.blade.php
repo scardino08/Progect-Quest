@@ -20,7 +20,7 @@
                     @endphp
                     <li @class([
                         'card flex flex-col gap-3 p-4',
-                        'ring-2 ring-flare/70' => $item['mine'] && ! $admin,
+                        'border-l-4 border-l-flare' => $item['mine'] && ! $admin,
                     ])>
                         <div class="flex items-start justify-between gap-3">
                             <div>
@@ -30,8 +30,8 @@
                                 @endif
                             </div>
                             <span @class([
-                                'rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap',
-                                'bg-lumen/15 text-cyan-700 dark:text-lumen' => $open,
+                                'rounded-sm px-2 py-0.5 text-xs font-bold whitespace-nowrap',
+                                'bg-lumen/12 text-lumen' => $open,
                                 'bg-ink/5 text-ink/50 dark:bg-white/5 dark:text-white/40' => ! $open,
                             ])>
                                 {{ $item['free'] > 0 ? $item['free'].' su '.$board->total.' liberi' : 'Al completo' }}
@@ -42,8 +42,8 @@
                             <span class="flex gap-1" @if ($item['booked']) title="Prenotati: {{ implode(', ', $item['booked']) }}" @endif>
                                 @for ($i = 0; $i < $board->total; $i++)
                                     <span @class([
-                                        'size-2 rounded-full',
-                                        'bg-lens' => $i < count($item['booked']),
+                                        'size-3 rounded-[2px]',
+                                        'bg-iris' => $i < count($item['booked']),
                                         'border border-ink/20 dark:border-white/25' => $i >= count($item['booked']),
                                     ])></span>
                                 @endfor
