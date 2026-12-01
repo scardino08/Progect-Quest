@@ -146,4 +146,18 @@ class HomePageTest extends TestCase
 
         $this->get(route('home', ['classe' => $this->ifts()->id]))->assertSeeInOrder(['Prossima pausa libera', '12:00–12:15']);
     }
+
+    public function test_hero_shows_a_3d_headset_instead_of_the_lenses(): void
+    {
+        $this->get(route('home'))
+            ->assertSee('data-headset-hero="quest-3"', false)
+            ->assertSee('Modello 3D di un visore Meta Quest 3')
+            ->assertDontSee('conic-gradient', false)
+            ->assertDontSee('animate-lens', false);
+    }
+
+    public function test_hero_says_when_there_is_no_free_break(): void
+    {
+        $this->get(route('home'))->assertSee('Nessuna pausa libera in programma');
+    }
 }

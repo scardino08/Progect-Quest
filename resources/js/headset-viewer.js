@@ -419,15 +419,22 @@ export function buildHeadset(key) {
 /**
  * Render a rotating headset into the given element.
  *
+ * @param {HTMLElement} container
+ * @param {'quest-2'|'quest-3'} key
+ * @param {{ interactive?: boolean, autoRotateSpeed?: number }} [options]
+ *   interactive: whether it can be turned by dragging (default true).
  * @returns {() => void} A function that stops rendering and frees the GPU memory.
  */
-export function mountHeadset(container, key) {
+export function mountHeadset(container, key, { interactive = true, autoRotateSpeed = 1.8 } = {}) {
     const renderer = new WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
-    renderer.domElement.classList.add('size-full', 'cursor-grab', 'active:cursor-grabbing');
+    renderer.domElement.classList.add('size-full');
+    if (interactive) {
+        renderer.domElement.classList.add('cursor-grab', 'active:cursor-grabbing');
+    }
     renderer.domElement.setAttribute('aria-hidden', 'true');
     container.append(renderer.domElement);
 
@@ -478,7 +485,12 @@ export function mountHeadset(container, key) {
     controls.enablePan = false;
     controls.enableDamping = true;
     controls.autoRotate = !reduceMotion;
-    controls.autoRotateSpeed = 1.8;
+    controls.autoRotateSpeed = autoRotateSpeed;
+    if (!interactive) {
+        // Spin only: leave touches to page scrolling.
+        controls.enabled = false;
+        renderer.domElement.style.touchAction = 'auto';
+    }
     controls.minPolarAngle = Math.PI / 5;
     controls.maxPolarAngle = Math.PI / 1.9;
 

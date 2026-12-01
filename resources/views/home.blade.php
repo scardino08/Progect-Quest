@@ -19,37 +19,38 @@
             </div>
         </div>
 
-        {{-- The headset: two spinning lenses showing the next free break. --}}
-        <div class="animate-rise relative mx-auto w-full max-w-md [animation-delay:150ms]" aria-label="Prossima pausa libera">
-            <div class="bg-lens absolute -inset-6 rounded-[3rem] opacity-30 blur-3xl dark:opacity-40" aria-hidden="true"></div>
-            <div class="relative rounded-[2.75rem] bg-ink p-4 shadow-2xl shadow-iris/30 dark:bg-white/5 dark:ring-1 dark:ring-white/10">
-                <div class="grid grid-cols-2 gap-3">
-                    @foreach ([0, 1] as $lens)
-                        <div class="relative aspect-square overflow-hidden rounded-full">
-                            <div @class([
-                                'animate-lens absolute -inset-1/4',
-                                '[animation-direction:reverse]' => $lens === 1,
-                            ]) style="background: conic-gradient(from 0deg, #7c5cff, #22d3ee, #f472b6, #7c5cff)" aria-hidden="true"></div>
-                            <div class="absolute inset-[7%] flex flex-col items-center justify-center rounded-full bg-night/85 p-3 text-center text-white backdrop-blur">
-                                @if ($lens === 0)
-                                    <span class="text-xs text-white/60">{{ $nextFree ? 'Prossima pausa libera' : 'Nessuna pausa libera' }}</span>
-                                    @if ($nextFree)
-                                        <span class="font-display mt-1 text-lg leading-tight font-bold sm:text-xl">{{ $nextFree['session']->label() }}</span>
-                                    @endif
-                                @else
-                                    @if ($nextFree)
-                                        <span class="text-xs text-white/60 capitalize">{{ $nextFree['session']->date->isToday() ? 'oggi' : $nextFree['session']->date->translatedFormat('l j') }}</span>
-                                        <span class="font-display mt-1 text-lg leading-tight font-bold sm:text-xl">{{ $nextFree['free'] }} su {{ $headsets->count() }}</span>
-                                        <span class="text-xs text-white/60">visori liberi</span>
-                                    @else
-                                        <span class="text-xs text-white/60">in programma</span>
-                                    @endif
-                                @endif
-                            </div>
-                        </div>
-                    @endforeach
+        {{-- A 3D headset, with the next free break below it. --}}
+        <div class="animate-rise relative mx-auto w-full max-w-lg [animation-delay:150ms]">
+            <div class="bg-lens absolute inset-x-8 top-10 bottom-24 rounded-full opacity-30 blur-3xl dark:opacity-40" aria-hidden="true"></div>
+
+            <div class="hero-headset relative aspect-[5/4]" data-headset-hero="quest-3" role="img" aria-label="Modello 3D di un visore Meta Quest 3 che ruota">
+                <div class="hero-headset-placeholder absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                    <x-logo class="h-16 w-auto animate-pulse opacity-60" />
                 </div>
-                <div class="mx-auto mt-3 h-2 w-16 rounded-full bg-white/15" aria-hidden="true"></div>
+                <p data-viewer-fallback class="absolute inset-0 hidden items-center justify-center p-6 text-center text-sm text-ink/60 [&:not(.hidden)]:flex dark:text-white/60">
+                    Anteprima 3D non disponibile su questo dispositivo.
+                </p>
+            </div>
+
+            <div class="card relative mx-auto -mt-4 flex max-w-sm items-center gap-4 px-5 py-4">
+                <span class="bg-lens flex size-11 shrink-0 items-center justify-center rounded-2xl text-white" aria-hidden="true">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+                @if ($nextFree)
+                    <div>
+                        <p class="text-xs text-ink/60 dark:text-white/60">Prossima pausa libera{{ $schoolClass ? ', '.$schoolClass->name : '' }}</p>
+                        <p class="font-display text-lg leading-tight font-bold">
+                            {{ $nextFree['session']->label() }}
+                            <span class="text-sm font-semibold text-ink/60 dark:text-white/60">{{ $nextFree['session']->date->isToday() ? 'oggi' : $nextFree['session']->date->translatedFormat('l j') }}</span>
+                        </p>
+                        <p class="text-xs text-ink/60 dark:text-white/60">{{ $nextFree['free'] }} su {{ $headsets->count() }} visori liberi</p>
+                    </div>
+                @else
+                    <div>
+                        <p class="text-xs text-ink/60 dark:text-white/60">Prossima pausa libera</p>
+                        <p class="font-semibold">Nessuna pausa libera in programma</p>
+                    </div>
+                @endif
             </div>
         </div>
     </section>

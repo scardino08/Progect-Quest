@@ -50,3 +50,25 @@ const gamesRoot = document.querySelector('[data-games]');
 if (gamesRoot) {
     import('./games.js').then(({ initGames }) => initGames(gamesRoot));
 }
+
+/**
+ * Headset shown on the home page: loaded when it comes into view, turnable
+ * with the mouse, spinning on its own on touch screens.
+ */
+const heroHeadset = document.querySelector('[data-headset-hero]');
+if (heroHeadset) {
+    const visibility = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        visibility.disconnect();
+        import('./headset-viewer.js')
+            .then(({ mountHeadset }) => {
+                mountHeadset(heroHeadset, heroHeadset.dataset.headsetHero, {
+                    interactive: window.matchMedia('(pointer: fine)').matches,
+                    autoRotateSpeed: 1.2,
+                });
+                heroHeadset.classList.add('is-loaded');
+            })
+            .catch(() => heroHeadset.querySelector('[data-viewer-fallback]')?.classList.remove('hidden'));
+    });
+    visibility.observe(heroHeadset);
+}

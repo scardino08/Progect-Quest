@@ -17,15 +17,8 @@
     --color-mist: #f5f6fb;
     --color-ink: #16183a;
 
-    --animate-lens: lens-spin 14s linear infinite;
     --animate-rise: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     --animate-pop: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-
-    @keyframes lens-spin {
-        to {
-            transform: rotate(1turn);
-        }
-    }
 
     @keyframes rise {
         from {
@@ -234,5 +227,22 @@
 
     .game-card:hover .game-image {
         transform: scale(1.06);
+    }
+}
+
+@layer components {
+    /* Home headset: the placeholder fades out once the 3D model is drawn. */
+    .hero-headset canvas {
+        opacity: 0;
+        transition: opacity 0.8s ease;
+    }
+
+    .hero-headset.is-loaded canvas {
+        opacity: 1;
+    }
+
+    .hero-headset.is-loaded .hero-headset-placeholder {
+        opacity: 0;
+        transition: opacity 0.4s ease;
     }
 }

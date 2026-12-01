@@ -290,3 +290,9 @@ metti qualcche gioco per i metaquest, mostrandoli con animazioni fluide e grafic
 metti le immagini per mostrare il gioco
 
 ---
+
+## 2026-12-01 10:41:02 CET
+
+le due palle in alto toglile e metti un modello 3d del visore
+
+---
