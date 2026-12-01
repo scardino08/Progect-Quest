@@ -39,8 +39,12 @@ Formato di ogni voce:
 - Includere sempre `prompt.md` nel commit della richiesta a cui si riferisce.
 - Aggiungere i file per nome (`git add <file>`), non `git add -A`; non committare mai `.env`, credenziali o file che l'utente non ha chiesto di cambiare.
 
-**Push, pull request e merge**
-- `git push`, apertura di pull request e merge in `main` si fanno solo quando l'utente lo chiede.
+**Push automatico**
+- Dopo ogni commit si fa subito `git push` del ramo corrente (la prima volta `git push -u origin <ramo>`), senza aspettare che l'utente lo chieda.
+- Se il push non riesce (es. credenziali mancanti o conflitti), il commit resta in locale: si segnala il problema all'utente e non si forzano mai push (`--force`) né si riscrive la storia già pubblicata.
+
+**Pull request e merge**
+- Apertura di pull request e merge in `main` si fanno solo quando l'utente lo chiede.
 
 <laravel-boost-guidelines>
 === foundation rules ===
