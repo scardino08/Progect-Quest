@@ -45,3 +45,8 @@ const observer = new MutationObserver((mutations) => {
 for (const dialog of document.querySelectorAll('dialog')) {
     observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
 }
+
+const gamesRoot = document.querySelector('[data-games]');
+if (gamesRoot) {
+    import('./games.js').then(({ initGames }) => initGames(gamesRoot));
+}

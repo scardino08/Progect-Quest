@@ -114,3 +114,115 @@
 @utility input {
     @apply rounded-xl border border-ink/10 bg-white/80 px-3.5 py-2.5 text-sm text-ink transition outline-none placeholder:text-ink/40 focus:border-iris focus:ring-4 focus:ring-iris/15 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-white/30;
 }
+
+/* Games page: genre chips and cards that tilt towards the pointer. */
+@utility game-chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-4 py-2 text-sm font-semibold backdrop-blur transition duration-200 hover:border-iris/50 dark:border-white/10 dark:bg-white/5;
+
+    &[aria-pressed='true'] {
+        @apply border-transparent bg-ink text-white shadow-lg shadow-iris/20 dark:bg-white dark:text-ink;
+    }
+}
+
+@utility game-chip-count {
+    @apply rounded-full bg-ink/10 px-1.5 text-xs tabular-nums dark:bg-white/15;
+
+    [aria-pressed='true'] > & {
+        @apply bg-white/20 dark:bg-ink/15;
+    }
+}
+
+@layer components {
+    .game-card {
+        perspective: 900px;
+    }
+
+    .game-card[hidden] {
+        display: none;
+    }
+
+    .game-card-inner {
+        --tilt-x: 0deg;
+        --tilt-y: 0deg;
+        --glare-x: 50%;
+        --glare-y: 0%;
+        transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+        transform-style: preserve-3d;
+        transition:
+            transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+            box-shadow 0.3s ease;
+    }
+
+    .game-card:hover .game-card-inner {
+        box-shadow: 0 30px 60px -30px color-mix(in oklab, var(--to) 60%, transparent);
+    }
+
+    .game-card.is-tilting .game-card-inner {
+        transition: transform 0.08s linear, box-shadow 0.3s ease;
+    }
+
+    .game-cover {
+        background:
+            radial-gradient(circle at 20% 20%, color-mix(in oklab, white 35%, transparent), transparent 45%),
+            linear-gradient(135deg, var(--from), var(--to));
+    }
+
+    .game-orb {
+        position: absolute;
+        border-radius: 9999px;
+        filter: blur(24px);
+        opacity: 0.7;
+        transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .game-orb-a {
+        width: 55%;
+        aspect-ratio: 1;
+        left: -10%;
+        bottom: -30%;
+        background: var(--from);
+    }
+
+    .game-orb-b {
+        width: 45%;
+        aspect-ratio: 1;
+        right: -10%;
+        top: -25%;
+        background: color-mix(in oklab, var(--to) 70%, white);
+    }
+
+    .game-card:hover .game-orb-a {
+        transform: translate(25%, -20%) scale(1.15);
+    }
+
+    .game-card:hover .game-orb-b {
+        transform: translate(-20%, 25%) scale(1.1);
+    }
+
+    .game-icon {
+        transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        transform: translate(-50%, -50%) translateZ(40px);
+    }
+
+    .game-card:hover .game-icon {
+        transform: translate(-50%, -50%) translateZ(40px) scale(1.12) rotate(-4deg);
+    }
+
+    .game-glare {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at var(--glare-x) var(--glare-y), rgb(255 255 255 / 0.35), transparent 55%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        mix-blend-mode: overlay;
+    }
+
+    .game-card.is-tilting .game-glare {
+        opacity: 1;
+    }
+
+    ::view-transition-group(*) {
+        animation-duration: 0.45s;
+        animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+}

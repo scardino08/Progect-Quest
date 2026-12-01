@@ -3,16 +3,26 @@
 
     @php($models = \App\Models\Headset::models())
 
+    <datalist id="generi">
+        @foreach (array_keys(\App\Models\Game::GENRES) as $genre)
+            <option value="{{ $genre }}">
+        @endforeach
+    </datalist>
+
     @if ($games->isNotEmpty())
         <ul class="mt-6 grid gap-3">
             @foreach ($games as $game)
                 <li class="card p-4">
-                    <form method="POST" action="{{ route('admin.games.update', $game) }}" class="grid gap-3 md:grid-cols-[1fr_2fr_auto_auto] md:items-end">
+                    <form method="POST" action="{{ route('admin.games.update', $game) }}" class="grid gap-3 md:grid-cols-[1fr_0.8fr_2fr_auto_auto] md:items-end">
                         @csrf
                         @method('PUT')
                         <label class="flex flex-col gap-1 text-sm">
                             <span class="text-ink/50 dark:text-white/50">Nome</span>
                             <input name="name" value="{{ $game->name }}" required maxlength="100" class="input font-semibold">
+                        </label>
+                        <label class="flex flex-col gap-1 text-sm">
+                            <span class="text-ink/50 dark:text-white/50">Genere</span>
+                            <input name="genre" value="{{ $game->genre }}" maxlength="40" list="generi" class="input">
                         </label>
                         <label class="flex flex-col gap-1 text-sm">
                             <span class="text-ink/50 dark:text-white/50">Descrizione</span>
@@ -43,11 +53,15 @@
     @endif
 
     <h2 class="font-display mt-10 text-xl font-bold tracking-tight">Aggiungi un gioco</h2>
-    <form method="POST" action="{{ route('admin.games.store') }}" class="card mt-4 grid gap-3 p-4 md:grid-cols-[1fr_2fr_auto_auto] md:items-end">
+    <form method="POST" action="{{ route('admin.games.store') }}" class="card mt-4 grid gap-3 p-4 md:grid-cols-[1fr_0.8fr_2fr_auto_auto] md:items-end">
         @csrf
         <label class="flex flex-col gap-1 text-sm">
             <span class="text-ink/50 dark:text-white/50">Nome</span>
             <input name="name" required maxlength="100" class="input" value="{{ old('name') }}">
+        </label>
+        <label class="flex flex-col gap-1 text-sm">
+            <span class="text-ink/50 dark:text-white/50">Genere</span>
+            <input name="genre" maxlength="40" list="generi" class="input" value="{{ old('genre') }}">
         </label>
         <label class="flex flex-col gap-1 text-sm">
             <span class="text-ink/50 dark:text-white/50">Descrizione</span>

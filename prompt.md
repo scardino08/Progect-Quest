@@ -278,3 +278,9 @@ allora togli il calendario e fai in modo che e l'amministratore a scegliere quan
 al posto di pausa nella navbar metti giochi
 
 ---
+
+## 2026-12-01 10:34:15 CET
+
+metti qualcche gioco per i metaquest, mostrandoli con animazioni fluide e grafica moderna
+
+---

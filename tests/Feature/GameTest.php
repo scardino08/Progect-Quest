@@ -21,20 +21,43 @@ class GameTest extends TestCase
             ->assertDontSee('<a href="'.route('breaks.index').'" class="rounded-full', false);
     }
 
-    public function test_games_page_lists_the_games_for_everyone(): void
+    public function test_the_lab_games_are_listed_for_everyone(): void
     {
-        Game::factory()->create(['name' => 'Beat Saber VR', 'description' => 'Ritmo e spade laser.', 'models' => ['quest-3']]);
-
         $this->get(route('games.index'))
             ->assertOk()
-            ->assertSee('Beat Saber VR')
-            ->assertSee('Ritmo e spade laser.')
-            ->assertSee('Meta Quest 3')
-            ->assertDontSee('Meta Quest 2');
+            ->assertSee('10 giochi installati')
+            ->assertSeeInOrder(['Beat Saber', 'Eleven Table Tennis', 'First Encounters'])
+            ->assertSee('Tagli a tempo di musica');
+
+        $this->assertSame(['quest-3'], Game::firstWhere('name', 'First Encounters')->models);
+        $this->assertSame('Ritmo', Game::firstWhere('name', 'Beat Saber')->genre);
+    }
+
+    public function test_games_page_has_a_filter_for_each_genre(): void
+    {
+        $response = $this->get(route('games.index'))
+            ->assertSee('data-genre-filter=""', false)
+            ->assertSee('data-genre-filter="Sport"', false)
+            ->assertSee('data-genre-filter="Realtà mista"', false)
+            ->assertSee('data-genre="Esplorazione"', false);
+
+        $this->assertSame(10, substr_count($response->getContent(), 'data-game '));
+    }
+
+    public function test_each_genre_has_its_own_colours(): void
+    {
+        $game = Game::factory()->create(['genre' => 'Sport']);
+        $unknown = Game::factory()->create(['genre' => 'Altro']);
+
+        $this->assertSame(Game::GENRES['Sport']['from'], $game->look()['from']);
+        $this->assertNotEmpty($unknown->look()['icon']);
+        $this->get(route('games.index'))->assertSee('--from: '.Game::GENRES['Sport']['from'], false);
     }
 
     public function test_games_page_says_when_there_are_no_games(): void
     {
+        Game::query()->delete();
+
         $this->get(route('games.index'))->assertSee('Non ci sono ancora giochi');
     }
 
@@ -56,17 +79,18 @@ class GameTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)
-            ->post(route('admin.games.store'), ['name' => ' First Steps ', 'description' => 'Per iniziare.', 'models' => ['quest-2', 'quest-3']])
+            ->post(route('admin.games.store'), ['name' => ' First Steps ', 'genre' => 'Realtà mista', 'description' => 'Per iniziare.', 'models' => ['quest-2', 'quest-3']])
             ->assertSessionHas('status', 'First Steps aggiunto.');
 
         $game = Game::firstWhere('name', 'First Steps');
         $this->assertSame(['quest-2', 'quest-3'], $game->models);
+        $this->assertSame('Realtà mista', $game->genre);
 
         $this->actingAs($admin)
-            ->put(route('admin.games.update', $game), ['name' => 'First Encounters', 'description' => '', 'models' => ['quest-3']])
+            ->put(route('admin.games.update', $game), ['name' => 'First Steps 2', 'description' => '', 'models' => ['quest-3']])
             ->assertSessionHasNoErrors();
         $game->refresh();
-        $this->assertSame(['First Encounters', null, ['quest-3']], [$game->name, $game->description, $game->models]);
+        $this->assertSame(['First Steps 2', null, ['quest-3']], [$game->name, $game->description, $game->models]);
 
         $this->actingAs($admin)->delete(route('admin.games.destroy', $game))->assertSessionHas('status');
         $this->assertModelMissing($game);
@@ -78,6 +102,6 @@ class GameTest extends TestCase
 
         $this->actingAs($admin)->post(route('admin.games.store'), ['name' => '', 'models' => []])->assertSessionHasErrors(['name', 'models']);
         $this->actingAs($admin)->post(route('admin.games.store'), ['name' => 'X', 'models' => ['quest-9']])->assertSessionHasErrors('models.0');
-        $this->assertDatabaseCount('games', 0);
+        $this->assertDatabaseMissing('games', ['name' => 'X']);
     }
 }
