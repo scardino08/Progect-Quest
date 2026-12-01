@@ -87,7 +87,16 @@
                                             <span class="sr-only">Prenotati: {{ implode(', ', $cell['booked']) }}</span>
                                         @endif
                                     @endif
-                                    @if ($cell['mine'])
+                                    @if ($cell['bookers'])
+                                        <ul class="mt-2 grid gap-1 border-t border-ink/10 pt-2 text-xs dark:border-white/10">
+                                            @foreach ($cell['bookers'] as $booker)
+                                                <li class="leading-tight" title="{{ $booker['name'] }}: {{ implode(', ', $booker['headsets']) }}">
+                                                    <span class="block truncate font-semibold text-ink dark:text-white">{{ $booker['name'] }}</span>
+                                                    <span class="block truncate text-ink/60 dark:text-white/60">{{ implode(', ', $booker['headsets']) }}</span>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    @elseif ($cell['mine'])
                                         <span class="mt-1.5 block text-xs font-semibold text-flare">Ne hai {{ $cell['mine'] }}</span>
                                     @endif
                                 </{{ $tag }}>

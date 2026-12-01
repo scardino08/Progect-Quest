@@ -16,7 +16,7 @@ class WeekCalendar
     /**
      * @param  Collection<int, CarbonImmutable>  $days
      * @param  Collection<string, array{start: string, end: string}>  $slots
-     * @param  array<string, array<string, array{free: int, mine: int, bookable: bool, booked: array<int, string>}>>  $cells
+     * @param  array<string, array<string, array{free: int, mine: int, bookable: bool, booked: array<int, string>, bookers: array<int, array{name: string, headsets: array<int, string>}>}>>  $cells
      */
     public function __construct(
         public readonly CarbonImmutable $weekStart,
@@ -25,6 +25,7 @@ class WeekCalendar
         public readonly array $cells,
         public readonly int $total,
         public readonly bool $isCurrentWeek,
+        public readonly bool $showsBookers = false,
     ) {}
 
     public static function build(BookingSchedule $schedule, ?CarbonImmutable $date = null, ?User $user = null): self
@@ -35,9 +36,13 @@ class WeekCalendar
 
         $headsets = Headset::active()->orderBy('name')->pluck('name', 'id');
 
+        // Only administrators see who booked each headset.
+        $showsBookers = (bool) $user?->isAdmin();
+
         $bookings = Booking::query()
             ->betweenDates($weekStart, $weekStart->endOfWeek())
             ->whereIn('headset_id', $headsets->keys())
+            ->when($showsBookers, fn ($query) => $query->with('user:id,name'))
             ->get(['headset_id', 'user_id', 'date', 'slot'])
             ->groupBy(fn (Booking $booking) => $booking->date->toDateString().'|'.$booking->slot);
 
@@ -52,6 +57,7 @@ class WeekCalendar
                     'mine' => $user ? $cellBookings->where('user_id', $user->id)->count() : 0,
                     'bookable' => $schedule->isBookable($day, $slot),
                     'booked' => $headsets->only($cellBookings->pluck('headset_id'))->values()->all(),
+                    'bookers' => $showsBookers ? self::bookers($cellBookings, $headsets) : [],
                 ];
             }
         }
@@ -63,7 +69,28 @@ class WeekCalendar
             cells: $cells,
             total: $headsets->count(),
             isCurrentWeek: $weekStart->equalTo($schedule->weekStart()),
+            showsBookers: $showsBookers,
         );
+    }
+
+    /**
+     * Who booked the headsets of one slot, with the headsets each person booked.
+     *
+     * @param  Collection<int, Booking>  $bookings
+     * @param  Collection<int, string>  $headsets
+     * @return array<int, array{name: string, headsets: array<int, string>}>
+     */
+    protected static function bookers(Collection $bookings, Collection $headsets): array
+    {
+        return $bookings
+            ->groupBy('user_id')
+            ->map(fn (Collection $userBookings) => [
+                'name' => $userBookings->first()->user->name,
+                'headsets' => $headsets->only($userBookings->pluck('headset_id'))->values()->all(),
+            ])
+            ->sortBy('name')
+            ->values()
+            ->all();
     }
 
     /**

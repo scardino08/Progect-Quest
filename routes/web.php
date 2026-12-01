@@ -36,6 +36,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('can:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
         Route::get('/prenotazioni', [Admin\BookingController::class, 'index'])->name('bookings');
+        Route::get('/calendario', Admin\CalendarController::class)->name('calendar');
 
         Route::get('/visori', [Admin\HeadsetController::class, 'index'])->name('headsets.index');
         Route::post('/visori', [Admin\HeadsetController::class, 'store'])->name('headsets.store');

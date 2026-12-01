@@ -206,3 +206,9 @@ fai una  sezione amministrattore
 fallo te
 
 ---
+
+## 2026-12-01 09:42:27 CET
+
+nell'amministrazione fai in modo che si veda anche chi li ha prenotati
+
+---
