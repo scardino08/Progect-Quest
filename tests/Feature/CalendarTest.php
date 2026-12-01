@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Booking;
 use App\Models\Headset;
+use App\Models\SchoolClass;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -93,6 +94,7 @@ class CalendarTest extends TestCase
     public function test_counts_bookings_on_the_last_day_of_the_week(): void
     {
         config(['booking.days' => [1, 2, 3, 4, 5, 6, 7]]);
+        SchoolClass::query()->each(fn (SchoolClass $class) => $class->update(['breaks' => [['start' => '10:45', 'end' => '11:00']]]));
         Booking::factory()->create(['headset_id' => Headset::first()->id, 'date' => '2026-12-06', 'slot' => '10:45']);
 
         $calendar = $this->actingAs(User::factory()->create())->get(route('calendar'))->viewData('calendar');

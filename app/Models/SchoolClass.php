@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\SchoolClassFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -51,13 +52,53 @@ class SchoolClass extends Model
     }
 
     /**
-     * The bookable breaks of the class, keyed by start time.
+     * The breaks of each school day, keyed by ISO day of the week (1 = Monday).
+     * A plain list of breaks means the same breaks every day.
+     *
+     * @return array<int, array<int, array{start: string, end: string}>>
+     */
+    public function breaksByDay(): array
+    {
+        $breaks = $this->breaks ?? [];
+        $days = config('booking.days');
+
+        if (array_is_list($breaks)) {
+            return array_fill_keys($days, $breaks);
+        }
+
+        return collect($days)
+            ->mapWithKeys(fn (int $day) => [$day => $breaks[$day] ?? $breaks[(string) $day] ?? []])
+            ->all();
+    }
+
+    /**
+     * The bookable breaks on the given day (date or ISO day number), keyed by start time.
+     *
+     * @return Collection<string, array{start: string, end: string}>
+     */
+    public function slotsOn(CarbonInterface|int $day): Collection
+    {
+        $dayNumber = $day instanceof CarbonInterface ? $day->dayOfWeekIso : $day;
+
+        return collect($this->breaksByDay()[$dayNumber] ?? [])->sortBy('start')->keyBy('start');
+    }
+
+    /**
+     * Every break of the week, keyed by start time.
      *
      * @return Collection<string, array{start: string, end: string}>
      */
     public function slots(): Collection
     {
-        return collect($this->breaks)->sortBy('start')->keyBy('start');
+        return collect($this->breaksByDay())->flatten(1)->sortBy('start')->keyBy('start');
+    }
+
+    /**
+     * Whether every school day has the same breaks.
+     */
+    public function hasSameBreaksEveryDay(): bool
+    {
+        return collect($this->breaksByDay())->map(fn (array $breaks) => json_encode(collect($breaks)->sortBy('start')->values()))->unique()->count() <= 1;
     }
 
     /**

@@ -18,7 +18,7 @@ class WeekCalendar
     /**
      * @param  Collection<int, CarbonImmutable>  $days
      * @param  Collection<string, array{start: string, end: string}>  $slots
-     * @param  array<string, array<string, array{free: int, mine: int, bookable: bool, booked: array<int, string>, bookers: array<int, array{name: string, headsets: array<int, string>}>}>>  $cells
+     * @param  array<string, array<string, array{free: int, mine: int, bookable: bool, label: string, booked: array<int, string>, bookers: array<int, array{name: string, headsets: array<int, string>}>}|null>>  $cells
      */
     public function __construct(
         public readonly CarbonImmutable $weekStart,
@@ -39,7 +39,11 @@ class WeekCalendar
     {
         $weekStart = $schedule->weekStart($date);
         $days = $schedule->daysOfWeek($weekStart);
-        $slots = $schoolClass?->slots() ?? $schedule->slots();
+        // Each day can have different breaks: the rows are all the breaks of the week.
+        $slotsByDay = $days->mapWithKeys(fn (CarbonImmutable $day) => [
+            $day->toDateString() => $schoolClass?->slotsOn($day) ?? $schedule->slots(),
+        ]);
+        $slots = $slotsByDay->flatMap(fn (Collection $daySlots) => $daySlots->all())->sortKeys();
 
         $headsets = Headset::active()->orderBy('name')->pluck('name', 'id');
 
@@ -65,7 +69,18 @@ class WeekCalendar
             $dayBookings = $bookings->get($day->toDateString(), collect());
             $dayLoans = $loans->filter(fn (HomeLoan $loan) => $day->betweenIncluded($loan->start_date, $loan->end_date));
 
-            foreach ($slots as $slot => $times) {
+            $daySlots = $slotsByDay->get($day->toDateString());
+
+            foreach ($slots->keys() as $slot) {
+                if (! $daySlots->has($slot)) {
+                    // No break at this time on this day.
+                    $cells[$day->toDateString()][$slot] = null;
+
+                    continue;
+                }
+
+                $times = $daySlots->get($slot);
+
                 // Any booking overlapping this break takes its headset, whatever the class.
                 // Headsets taken home that day are away for every break.
                 $cellBookings = $dayBookings
@@ -76,7 +91,8 @@ class WeekCalendar
                 $cells[$day->toDateString()][$slot] = [
                     'free' => $headsets->count() - $cellBookings->count(),
                     'mine' => $user ? $cellBookings->where('user_id', $user->id)->count() : 0,
-                    'bookable' => $schedule->isBookable($day, $slot, $slots),
+                    'bookable' => $schedule->isBookable($day, $slot, $daySlots),
+                    'label' => "{$times['start']}–{$times['end']}",
                     'booked' => $headsets->only($cellBookings->pluck('headset_id'))->values()->all(),
                     'bookers' => $showsBookers ? self::bookers($cellBookings, $headsets) : [],
                 ];
@@ -127,11 +143,11 @@ class WeekCalendar
     public function nextAvailable(): ?array
     {
         foreach ($this->days as $day) {
-            foreach ($this->slots as $slot => $times) {
+            foreach ($this->slots->keys() as $slot) {
                 $cell = $this->cells[$day->toDateString()][$slot];
 
-                if ($cell['bookable'] && $cell['free'] > 0) {
-                    return ['date' => $day, 'slot' => $slot, 'label' => "{$times['start']}–{$times['end']}", 'free' => $cell['free']];
+                if ($cell && $cell['bookable'] && $cell['free'] > 0) {
+                    return ['date' => $day, 'slot' => $slot, 'label' => $cell['label'], 'free' => $cell['free']];
                 }
             }
         }

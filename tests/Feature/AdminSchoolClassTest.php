@@ -45,10 +45,47 @@ class AdminSchoolClassTest extends TestCase
             ->post(route('admin.classes.store'), ['name' => ' 3A ', 'breaks' => "10:00 - 10:15\r\n\r\n09:00–09:15\n"])
             ->assertSessionHas('status', 'Classe 3A aggiunta.');
 
-        $this->assertSame(
-            [['start' => '09:00', 'end' => '09:15'], ['start' => '10:00', 'end' => '10:15']],
-            SchoolClass::firstWhere('name', '3A')->breaks,
-        );
+        $class = SchoolClass::firstWhere('name', '3A');
+        foreach ([1, 2, 3, 4, 5] as $day) {
+            $this->assertSame(['09:00', '10:00'], $class->slotsOn($day)->keys()->all());
+        }
+    }
+
+    public function test_admin_can_set_different_breaks_for_each_day(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.classes.store'), ['name' => '3A', 'breaks' => [
+                1 => "10.00 / 10.15\n11.00 / 11.15\n12.00 / 12.15",
+                2 => '9:45-10:00',
+                3 => '',
+            ]])
+            ->assertSessionHasNoErrors();
+
+        $class = SchoolClass::firstWhere('name', '3A');
+        $this->assertSame([
+            '10:00' => ['start' => '10:00', 'end' => '10:15'],
+            '11:00' => ['start' => '11:00', 'end' => '11:15'],
+            '12:00' => ['start' => '12:00', 'end' => '12:15'],
+        ], $class->slotsOn(1)->all());
+        $this->assertSame(['09:45'], $class->slotsOn(2)->keys()->all());
+        $this->assertTrue($class->slotsOn(3)->isEmpty());
+        $this->assertFalse($class->hasSameBreaksEveryDay());
+    }
+
+    public function test_a_class_needs_at_least_one_break(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.classes.store'), ['name' => '3A', 'breaks' => [1 => '', 2 => '']])
+            ->assertSessionHasErrors('breaks');
+    }
+
+    public function test_classes_page_has_one_box_per_day(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('admin.classes.index'))
+            ->assertSeeInOrder(['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'])
+            ->assertSee('name="breaks[1]"', false)
+            ->assertSee("10:00-10:15\n11:00-11:15\n12:00-12:15", false);
     }
 
     public function test_admin_can_update_a_class(): void
@@ -61,7 +98,7 @@ class AdminSchoolClassTest extends TestCase
 
         $class->refresh();
         $this->assertSame('1B', $class->name);
-        $this->assertSame(['08:50'], $class->slots()->keys()->all());
+        $this->assertSame(['08:50'], $class->slotsOn(1)->keys()->all());
     }
 
     /**

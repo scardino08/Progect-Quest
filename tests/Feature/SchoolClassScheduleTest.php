@@ -44,14 +44,51 @@ class SchoolClassScheduleTest extends TestCase
         );
     }
 
-    public function test_ifts_has_a_15_minute_break_at_the_end_of_the_2nd_to_5th_hour(): void
+    public function test_ifts_monday_breaks(): void
     {
         $this->assertSame([
-            '09:45' => ['start' => '09:45', 'end' => '10:00'],
-            '10:45' => ['start' => '10:45', 'end' => '11:00'],
-            '11:45' => ['start' => '11:45', 'end' => '12:00'],
-            '12:45' => ['start' => '12:45', 'end' => '13:00'],
-        ], SchoolClass::firstWhere('name', 'IFTS')->slots()->all());
+            '10:00' => ['start' => '10:00', 'end' => '10:15'],
+            '11:00' => ['start' => '11:00', 'end' => '11:15'],
+            '12:00' => ['start' => '12:00', 'end' => '12:15'],
+        ], SchoolClass::firstWhere('name', 'IFTS')->slotsOn(1)->all());
+    }
+
+    public function test_ifts_other_days_keep_a_break_at_the_end_of_the_2nd_to_5th_hour(): void
+    {
+        foreach ([2, 3, 4, 5] as $day) {
+            $this->assertSame(['09:45', '10:45', '11:45', '12:45'], SchoolClass::firstWhere('name', 'IFTS')->slotsOn($day)->keys()->all());
+        }
+    }
+
+    public function test_calendar_shows_each_day_its_own_breaks(): void
+    {
+        $ifts = SchoolClass::firstWhere('name', 'IFTS');
+
+        $calendar = $this->actingAs($this->user)->get(route('calendar', ['classe' => $ifts->id]))->viewData('calendar');
+
+        // Monday 30 November: 10:00, 11:00 and 12:00; no 10:45 break.
+        $this->assertNotNull($calendar->cells['2026-11-30']['11:00']);
+        $this->assertNull($calendar->cells['2026-11-30']['10:45']);
+        // Tuesday: the other way round.
+        $this->assertNotNull($calendar->cells['2026-12-01']['10:45']);
+        $this->assertNull($calendar->cells['2026-12-01']['11:00']);
+        $this->assertSame(['09:45', '10:00', '10:45', '11:00', '11:45', '12:00', '12:45'], $calendar->slots->keys()->all());
+    }
+
+    public function test_a_break_of_another_day_cannot_be_booked(): void
+    {
+        $ifts = SchoolClass::firstWhere('name', 'IFTS');
+
+        // 11:00 is a Monday break, not a Tuesday one.
+        $this->actingAs($this->user)
+            ->post(route('bookings.store'), ['date' => '2026-12-01', 'slot' => '11:00', 'classe' => $ifts->id, 'quantity' => 1])
+            ->assertSessionHasErrors('slot');
+
+        $this->actingAs($this->user)
+            ->post(route('bookings.store'), ['date' => '2026-12-07', 'slot' => '11:00', 'classe' => $ifts->id, 'quantity' => 1])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('11:15', $this->user->bookings()->sole()->end);
     }
 
     public function test_class_picker_is_shown_above_the_calendars(): void

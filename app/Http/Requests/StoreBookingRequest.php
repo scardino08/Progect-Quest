@@ -53,7 +53,7 @@ class StoreBookingRequest extends FormRequest
 
                 $schoolClass = $this->schoolClass();
 
-                if (! $schoolClass || ! app(BookingSchedule::class)->isBookable($this->bookingDate(), $this->slot(), $schoolClass->slots())) {
+                if (! $schoolClass || ! app(BookingSchedule::class)->isBookable($this->bookingDate(), $this->slot(), $schoolClass->slotsOn($this->bookingDate()))) {
                     $validator->errors()->add('slot', 'Questa pausa non è prenotabile.');
 
                     return;
@@ -93,7 +93,7 @@ class StoreBookingRequest extends FormRequest
 
     public function slotEnd(): string
     {
-        return $this->schoolClass()->slots()->get($this->slot())['end'];
+        return $this->schoolClass()->slotsOn($this->bookingDate())->get($this->slot())['end'];
     }
 
     public function quantity(): int

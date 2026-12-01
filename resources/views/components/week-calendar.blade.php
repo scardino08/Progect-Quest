@@ -50,6 +50,12 @@
                         @foreach ($calendar->days as $day)
                             @php
                                 $cell = $calendar->cells[$day->toDateString()][$slot];
+                            @endphp
+                            @if (! $cell)
+                                <td class="align-top"><span class="sr-only">Nessuna pausa</span></td>
+                                @continue
+                            @endif
+                            @php
                                 $booked = count($cell['booked']);
                                 $open = $cell['bookable'] && $cell['free'] > 0;
                                 $tag = $open && $canBook ? 'a' : 'div';
@@ -65,6 +71,9 @@
                                         'border-transparent bg-ink/[0.03] text-ink/40 dark:bg-white/[0.03] dark:text-white/30' => ! $open,
                                         'ring-2 ring-flare/70 ring-offset-2 ring-offset-white dark:ring-offset-night' => $cell['mine'],
                                     ])>
+                                    @if ($cell['label'] !== $times['start'].'–'.$times['end'])
+                                        <span class="mb-1 block text-xs text-ink/60 dark:text-white/60">{{ $cell['label'] }}</span>
+                                    @endif
                                     <span @class(['block text-[13px]', 'font-semibold' => $open])>
                                         @if ($open)
                                             {{ $cell['free'] }} su {{ $calendar->total }} liberi

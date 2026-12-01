@@ -17,11 +17,11 @@ class SchoolClassFactory extends Factory
     {
         return [
             'name' => fake()->unique()->numberBetween(1, 5).fake()->randomElement(['A', 'B', 'C', 'D']).' '.fake()->unique()->word(),
-            'breaks' => [
+            'breaks' => array_fill_keys([1, 2, 3, 4, 5], [
                 ['start' => '09:00', 'end' => '09:15'],
                 ['start' => '10:00', 'end' => '10:15'],
                 ['start' => '11:00', 'end' => '11:15'],
-            ],
+            ]),
         ];
     }
 }

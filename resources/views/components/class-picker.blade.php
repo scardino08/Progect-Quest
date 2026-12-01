@@ -16,7 +16,11 @@
 
     @if ($selected)
         <p class="text-sm text-ink/60 dark:text-white/60">
-            Pause: {{ $selected->slots()->map(fn ($times) => $times['start'].'–'.$times['end'])->join(', ') }}
+            @if ($selected->hasSameBreaksEveryDay())
+                Pause: {{ $selected->slotsOn(config('booking.days')[0])->map(fn ($times) => $times['start'].'–'.$times['end'])->join(', ') }}
+            @else
+                Le pause cambiano in base al giorno.
+            @endif
         </p>
     @endif
 </form>

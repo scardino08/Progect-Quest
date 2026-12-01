@@ -35,7 +35,7 @@ class BookingController extends Controller
         $date = CarbonImmutable::parse($validated['data']);
         $slot = $validated['fascia'];
         $schoolClass = SchoolClass::selectedFor($request);
-        $slots = $schoolClass?->slots() ?? $schedule->slots();
+        $slots = $schoolClass?->slotsOn($date) ?? $schedule->slots();
 
         if (! $schoolClass || ! $schedule->isBookable($date, $slot, $slots)) {
             return redirect()

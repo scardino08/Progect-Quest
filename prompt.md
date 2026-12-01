@@ -254,3 +254,15 @@ le pause degli IFTS sono ogni ora 15 minuti dalla 2 alla
 5 ora
 
 ---
+
+## 2026-12-01 10:15:59 CET
+
+pause IFTS:
+
+---
+
+## 2026-12-01 10:18:11 CET
+
+pausa IFTS: - 10.00 / 10.15   11.00 / 11.15   12.00 / 12.15 questo il lunedì
+
+---
