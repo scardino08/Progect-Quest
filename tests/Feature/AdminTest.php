@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Booking;
 use App\Models\Headset;
+use App\Models\HomeLoan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -157,6 +158,42 @@ class AdminTest extends TestCase
             ->assertSessionHas('error');
 
         $this->assertTrue($this->admin->fresh()->is_admin);
+    }
+
+    public function test_users_page_shows_when_users_registered_what_they_booked_and_which_quest_they_used(): void
+    {
+        $this->travelTo('2026-11-20 08:00:00');
+        $old = User::factory()->create(['name' => 'Anna Prima']);
+        $this->travelTo('2026-11-30 09:15:00');
+        $new = User::factory()->create(['name' => 'Bruno Ultimo']);
+        $this->travelTo('2026-11-30 10:00:00');
+
+        $quest2 = Headset::firstWhere('name', 'Meta Quest 2');
+        $quest3 = Headset::firstWhere('name', 'Meta Quest 3 n. 1');
+        Booking::factory()->for($new)->create(['headset_id' => $quest3->id, 'date' => '2026-12-01', 'slot' => '10:00', 'end' => '10:15']);
+        Booking::factory()->for($new)->create(['headset_id' => $quest3->id, 'date' => '2026-12-02', 'slot' => '10:00', 'end' => '10:15']);
+        HomeLoan::factory()->for($new)->create(['headset_id' => $quest2->id, 'start_date' => '2026-12-03', 'end_date' => '2026-12-04']);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.users.index'))->assertOk();
+
+        $response->assertSeeInOrder(['Bruno Ultimo', 'Oggi, 09:15', '2</span> in classe', '1</span> a casa', 'Meta Quest 2', '1 volta', 'Meta Quest 3', '2 volte', 'Anna Prima', '20 nov 2026', 'Nessuna', 'Nessuno'], false);
+        $this->assertStringNotContainsString('Anna Prima', str($response->getContent())->before('Bruno Ultimo'));
+    }
+
+    public function test_users_can_be_sorted_by_number_of_bookings(): void
+    {
+        $busy = User::factory()->create(['name' => 'Zeno Prenota']);
+        User::factory()->create(['name' => 'Aldo Fermo']);
+        Booking::factory()->for($busy)->create(['headset_id' => Headset::first()->id, 'date' => '2026-12-01', 'slot' => '10:00', 'end' => '10:15']);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.users.index', ['ordine' => 'prenotazioni']))
+            ->assertOk()
+            ->assertSeeInOrder(['Zeno Prenota', 'Aldo Fermo']);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.users.index', ['ordine' => 'nome']))
+            ->assertSeeInOrder(['Aldo Fermo', 'Zeno Prenota']);
     }
 
     public function test_users_page_lists_users(): void

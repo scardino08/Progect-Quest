@@ -9,6 +9,7 @@ use App\Models\Headset;
 use App\Models\HomeLoan;
 use App\Models\User;
 use App\Support\BookingSchedule;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -50,6 +51,28 @@ class DashboardController extends Controller
             'todayBookings' => $todayBookings,
             'usage' => $usage,
             'usageMax' => max(1, (int) $usage->max('recent_bookings_count')),
+            'newUsers' => User::query()->withCount('bookings')->latest()->orderByDesc('id')->take(6)->get(),
+            'recentBookings' => $this->recentBookings(),
         ]);
+    }
+
+    /**
+     * The latest bookings, newest first: the headsets one person took for
+     * the same break are grouped together.
+     *
+     * @return Collection<int, Collection<int, Booking>>
+     */
+    protected function recentBookings(): Collection
+    {
+        return Booking::query()
+            ->with(['user', 'headset', 'schoolClass'])
+            ->latest()
+            ->orderByDesc('id')
+            ->take(40)
+            ->get()
+            ->groupBy(fn (Booking $booking) => $booking->user_id.'|'.$booking->date->toDateString().'|'.$booking->slot)
+            ->take(8)
+            ->map(fn (Collection $group) => $group->sortBy('headset.name')->values())
+            ->values();
     }
 }

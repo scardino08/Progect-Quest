@@ -65,10 +65,31 @@ class AdminDashboardTest extends TestCase
             'headset_id' => Headset::first()->id, 'date' => '2026-12-01', 'slot' => '11:45',
         ]);
 
+        $response = $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertSeeInOrder(['Oggi', '11:45–12:00', 'Giulia Verdi', 'Meta Quest 2']);
+
+        $todaySection = str($response->getContent())->between('id="oggi"', 'id="utilizzo"');
+        $this->assertStringContainsString('Giulia Verdi', $todaySection);
+        $this->assertStringNotContainsString('Luca Neri', $todaySection);
+    }
+
+    public function test_dashboard_shows_new_users_and_latest_bookings_with_their_headsets(): void
+    {
+        $this->travelTo('2026-11-25 09:00:00');
+        User::factory()->create(['name' => 'Iscritto Vecchio']);
+        $this->travelBack();
+        $this->travelTo('2026-11-30 10:00:00');
+
+        $marta = User::factory()->create(['name' => 'Marta Blu']);
+        foreach (Headset::whereIn('name', ['Meta Quest 3 n. 1', 'Meta Quest 3 n. 2'])->get() as $headset) {
+            Booking::factory()->for($marta)->create(['headset_id' => $headset->id, 'date' => '2026-12-01', 'slot' => '10:00', 'end' => '10:15']);
+        }
+
         $this->actingAs($this->admin)
             ->get(route('admin.dashboard'))
-            ->assertSeeInOrder(['Oggi', '11:45–12:00', 'Giulia Verdi', 'Meta Quest 2'])
-            ->assertDontSee('Luca Neri');
+            ->assertSeeInOrder(['Ultimi iscritti', 'Marta Blu', 'Iscritto Vecchio'])
+            ->assertSeeInOrder(['Ultime prenotazioni', 'Marta Blu', 'ha prenotato 2 visori', 'Meta Quest 3 n. 1', 'Meta Quest 3 n. 2']);
     }
 
     public function test_dashboard_says_when_there_are_no_bookings_today(): void

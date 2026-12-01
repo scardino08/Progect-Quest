@@ -358,3 +358,8 @@ nero e giallo
 sistema il menù a tendina per selezionare le classi e fallo del colore del tamplate
 
 ---
+## 2026-12-01 12:56:38 CET
+
+nella amministrazione voglio vedere che utenti si registrano e prenotano e quali quest usasno
+
+---

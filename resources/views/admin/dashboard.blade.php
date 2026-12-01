@@ -85,4 +85,68 @@
             </ul>
         </section>
     </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_1.3fr]">
+        <section class="card p-6" aria-labelledby="iscritti">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="iscritti" class="font-display text-lg font-bold">Ultimi iscritti</h2>
+                <a href="{{ route('admin.users.index') }}" class="text-sm font-bold text-iris underline-offset-4 hover:underline">Tutti gli utenti</a>
+            </div>
+
+            @if ($newUsers->isEmpty())
+                <p class="mt-6 text-ink/60 dark:text-white/60">Nessuno si è ancora registrato.</p>
+            @else
+                <ul class="mt-4 divide-y divide-ink/10 dark:divide-white/10">
+                    @foreach ($newUsers as $newUser)
+                        <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5 text-sm">
+                            <span>
+                                <span class="font-bold">{{ $newUser->name }}</span>
+                                <span class="block text-xs text-ink/50 dark:text-white/50">{{ $newUser->email }}</span>
+                            </span>
+                            <span class="text-right text-ink/60 dark:text-white/60">
+                                @if ($newUser->created_at)
+                                    {{ $newUser->created_at->isToday() ? 'oggi alle '.$newUser->created_at->format('H:i') : $newUser->created_at->translatedFormat('j M') }}
+                                @endif
+                                <span class="block text-xs">{{ $newUser->bookings_count === 0 ? 'nessuna prenotazione' : ($newUser->bookings_count === 1 ? '1 visore prenotato' : $newUser->bookings_count.' visori prenotati') }}</span>
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+
+        <section class="card p-6" aria-labelledby="ultime-prenotazioni">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="ultime-prenotazioni" class="font-display text-lg font-bold">Ultime prenotazioni</h2>
+                <a href="{{ route('admin.bookings') }}" class="text-sm font-bold text-iris underline-offset-4 hover:underline">Tutte le prenotazioni</a>
+            </div>
+
+            @if ($recentBookings->isEmpty())
+                <p class="mt-6 text-ink/60 dark:text-white/60">Nessuno ha ancora prenotato.</p>
+            @else
+                <ul class="mt-4 divide-y divide-ink/10 dark:divide-white/10">
+                    @foreach ($recentBookings as $group)
+                        @php($first = $group->first())
+                        <li class="grid gap-1 py-2.5 text-sm sm:grid-cols-[1fr_auto] sm:gap-4">
+                            <span>
+                                <span class="font-bold">{{ $first->user->name }}</span>
+                                <span class="text-ink/60 dark:text-white/60">
+                                    {{ $group->count() === 1 ? 'ha prenotato 1 visore' : 'ha prenotato '.$group->count().' visori' }}
+                                    per {{ $first->date->isToday() ? 'oggi' : $first->date->translatedFormat('l j M') }}, {{ $first->slotLabel() }}{{ $first->schoolClass ? ', '.$first->schoolClass->name : '' }}
+                                </span>
+                                <span class="mt-1 flex flex-wrap gap-1.5">
+                                    @foreach ($group as $booking)
+                                        <span class="rounded-sm border border-ink/15 px-2 py-0.5 text-xs font-bold dark:border-white/15">{{ $booking->headset->name }}</span>
+                                    @endforeach
+                                </span>
+                            </span>
+                            <span class="text-xs text-ink/50 sm:text-right dark:text-white/50">
+                                {{ $first->created_at?->diffForHumans() }}
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    </div>
 </x-layouts.admin>

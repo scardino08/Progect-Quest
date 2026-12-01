@@ -3,17 +3,55 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
+use App\Models\Headset;
+use App\Models\HomeLoan;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function index(): View
+    /**
+     * Ways the users can be listed, with their labels.
+     *
+     * @var array<string, string>
+     */
+    public const ORDERS = [
+        'recenti' => 'Ultimi iscritti',
+        'prenotazioni' => 'Più prenotazioni',
+        'nome' => 'Nome',
+    ];
+
+    /**
+     * Who registered, how much they book and which Quest they use.
+     */
+    public function index(Request $request): View
     {
+        $order = array_key_exists($request->string('ordine')->toString(), self::ORDERS)
+            ? $request->string('ordine')->toString()
+            : 'recenti';
+
+        $users = User::query()
+            ->withCount([
+                'bookings',
+                'bookings as upcoming_bookings_count' => fn ($query) => $query->upcoming(),
+                'homeLoans',
+            ])
+            ->withMax('bookings as last_booking_date', 'date')
+            ->when($order === 'recenti', fn ($query) => $query->latest()->orderByDesc('id'))
+            ->when($order === 'prenotazioni', fn ($query) => $query->orderByDesc('bookings_count')->orderBy('name'))
+            ->when($order === 'nome', fn ($query) => $query->orderBy('name'))
+            ->paginate(50)
+            ->withQueryString();
+
         return view('admin.users', [
-            'users' => User::query()->withCount(['bookings' => fn ($query) => $query->upcoming()])->orderBy('name')->paginate(50),
+            'users' => $users,
+            'order' => $order,
+            'headsetUse' => $this->headsetUseFor($users->getCollection()->pluck('id')),
+            'registeredThisWeek' => User::query()->where('created_at', '>=', now()->startOfWeek())->count(),
         ]);
     }
 
@@ -32,5 +70,41 @@ class UserController extends Controller
         return back()->with('status', $user->isAdmin()
             ? "{$user->name} ora è amministratore."
             : "{$user->name} non è più amministratore.");
+    }
+
+    /**
+     * How many times each user had each headset model, counting breaks
+     * booked in class and headsets taken home.
+     *
+     * @param  Collection<int, int>  $userIds
+     * @return array<int, array<string, int>> model name => times, per user id
+     */
+    protected function headsetUseFor(Collection $userIds): array
+    {
+        $models = Headset::models();
+        $use = [];
+
+        foreach ([Booking::class, HomeLoan::class] as $modelClass) {
+            $table = (new $modelClass)->getTable();
+
+            $rows = $modelClass::query()
+                ->join('headsets', 'headsets.id', '=', "{$table}.headset_id")
+                ->whereIn("{$table}.user_id", $userIds)
+                ->selectRaw("{$table}.user_id as user_id, headsets.model as model, count(*) as times")
+                ->groupBy("{$table}.user_id", 'headsets.model')
+                ->toBase()
+                ->get();
+
+            foreach ($rows as $row) {
+                $name = $models[$row->model]['name'] ?? 'Modello non indicato';
+                $use[$row->user_id][$name] = ($use[$row->user_id][$name] ?? 0) + (int) $row->times;
+            }
+        }
+
+        foreach ($use as &$counts) {
+            ksort($counts);
+        }
+
+        return $use;
     }
 }
