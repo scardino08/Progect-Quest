@@ -43,6 +43,14 @@ class SchoolClass extends Model
     }
 
     /**
+     * @return HasMany<HomeLoan, $this>
+     */
+    public function homeLoans(): HasMany
+    {
+        return $this->hasMany(HomeLoan::class);
+    }
+
+    /**
      * The bookable breaks of the class, keyed by start time.
      *
      * @return Collection<string, array{start: string, end: string}>

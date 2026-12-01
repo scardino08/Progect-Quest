@@ -46,4 +46,16 @@ return [
 
     'max_days_ahead' => (int) env('BOOKING_MAX_DAYS_AHEAD', 30),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Home Loans
+    |--------------------------------------------------------------------------
+    |
+    | The longest a headset can be taken home, in days, pick-up and return
+    | day included.
+    |
+    */
+
+    'max_loan_days' => (int) env('BOOKING_MAX_LOAN_DAYS', 7),
+
 ];

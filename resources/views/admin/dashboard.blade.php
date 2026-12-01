@@ -4,12 +4,13 @@
             ['value' => $stats['today'], 'label' => 'prenotazioni oggi'],
             ['value' => $stats['week'], 'label' => 'prenotazioni questa settimana'],
             ['value' => $stats['upcoming'], 'label' => 'prenotazioni in programma'],
+            ['value' => $stats['atHome'], 'label' => 'visori a casa oggi'],
             ['value' => $stats['headsets'].' su '.$stats['headsetsTotal'], 'label' => 'visori prenotabili'],
             ['value' => $stats['users'], 'label' => 'utenti registrati'],
         ];
     @endphp
 
-    <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         @foreach ($tiles as $tile)
             <div class="card p-5">
                 <dt class="text-sm text-ink/60 dark:text-white/60">{{ $tile['label'] }}</dt>

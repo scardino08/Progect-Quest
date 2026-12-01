@@ -62,9 +62,11 @@ class StoreBookingRequest extends FormRequest
                 $free = Headset::query()->freeAt($this->bookingDate(), $this->slot(), $this->slotEnd())->count();
 
                 if ($this->quantity() > $free) {
-                    $validator->errors()->add('quantity', $free === 0
-                        ? 'In questa pausa non ci sono più visori liberi.'
-                        : "In questa pausa sono liberi solo {$free} visori.");
+                    $validator->errors()->add('quantity', match ($free) {
+                        0 => 'In questa pausa non ci sono più visori liberi.',
+                        1 => 'In questa pausa è libero solo 1 visore.',
+                        default => "In questa pausa sono liberi solo {$free} visori.",
+                    });
                 }
             },
         ];

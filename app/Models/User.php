@@ -41,6 +41,14 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<HomeLoan, $this>
+     */
+    public function homeLoans(): HasMany
+    {
+        return $this->hasMany(HomeLoan::class);
+    }
+
+    /**
      * Whether the user can open the admin area: marked as admin in the
      * database or listed in ADMIN_EMAILS.
      */

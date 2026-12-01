@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Booking;
 use App\Models\Headset;
+use App\Models\HomeLoan;
 use App\Models\SchoolClass;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -52,15 +53,24 @@ class WeekCalendar
             ->get(['headset_id', 'user_id', 'date', 'slot', 'end'])
             ->groupBy(fn (Booking $booking) => $booking->date->toDateString());
 
+        $loans = HomeLoan::query()
+            ->outBetween($weekStart, $weekStart->endOfWeek())
+            ->whereIn('headset_id', $headsets->keys())
+            ->when($showsBookers, fn ($query) => $query->with('user:id,name'))
+            ->get(['headset_id', 'user_id', 'start_date', 'end_date']);
+
         $cells = [];
 
         foreach ($days as $day) {
             $dayBookings = $bookings->get($day->toDateString(), collect());
+            $dayLoans = $loans->filter(fn (HomeLoan $loan) => $day->betweenIncluded($loan->start_date, $loan->end_date));
 
             foreach ($slots as $slot => $times) {
                 // Any booking overlapping this break takes its headset, whatever the class.
+                // Headsets taken home that day are away for every break.
                 $cellBookings = $dayBookings
                     ->filter(fn (Booking $booking) => $booking->overlaps($times['start'], $times['end']))
+                    ->concat($dayLoans)
                     ->unique('headset_id');
 
                 $cells[$day->toDateString()][$slot] = [
@@ -88,7 +98,7 @@ class WeekCalendar
     /**
      * Who booked the headsets of one slot, with the headsets each person booked.
      *
-     * @param  Collection<int, Booking>  $bookings
+     * @param  Collection<int, Booking|HomeLoan>  $bookings
      * @param  Collection<int, string>  $headsets
      * @return array<int, array{name: string, headsets: array<int, string>}>
      */
@@ -98,7 +108,11 @@ class WeekCalendar
             ->groupBy('user_id')
             ->map(fn (Collection $userBookings) => [
                 'name' => $userBookings->first()->user->name,
-                'headsets' => $headsets->only($userBookings->pluck('headset_id'))->values()->all(),
+                'headsets' => $userBookings
+                    ->sortBy(fn (Booking|HomeLoan $item) => $headsets->get($item->headset_id))
+                    ->map(fn (Booking|HomeLoan $item) => $headsets->get($item->headset_id).($item instanceof HomeLoan ? ' (a casa)' : ''))
+                    ->values()
+                    ->all(),
             ])
             ->sortBy('name')
             ->values()

@@ -21,6 +21,7 @@ class BookingController extends Controller
     {
         return view('bookings.index', [
             'bookings' => $request->user()->bookings()->upcoming()->with(['headset', 'schoolClass'])->get(),
+            'loans' => $request->user()->homeLoans()->whereNull('returned_at')->orderBy('start_date')->with(['headset', 'schoolClass'])->get(),
         ]);
     }
 

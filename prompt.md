@@ -236,3 +236,9 @@ sopra ill  calendario fai scegliere che classe sei e in base a quello nel calend
 come classe metti IFTS e 4B
 
 ---
+
+## 2026-12-01 10:02:18 CET
+
+nella sezione amministrazione metti 2 parti una per classe e li dividi in prenotazione in classe e una per portarselo a casa
+
+---

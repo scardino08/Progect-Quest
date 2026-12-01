@@ -11,7 +11,7 @@
             <div class="mt-8 flex flex-wrap gap-3">
                 @auth
                     <a href="{{ route('calendar') }}" class="btn-primary px-6 py-3 text-base">Prenota una pausa</a>
-                    <a href="{{ route('bookings.index') }}" class="btn-secondary px-6 py-3 text-base">Le mie prenotazioni</a>
+                    <a href="{{ route('loans.create') }}" class="btn-secondary px-6 py-3 text-base">Porta a casa un visore</a>
                 @else
                     <a href="{{ route('login') }}" class="btn-primary px-6 py-3 text-base">Accedi per prenotare</a>
                     <a href="#calendario" class="btn-secondary px-6 py-3 text-base">Guarda il calendario</a>

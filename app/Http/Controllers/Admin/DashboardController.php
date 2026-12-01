@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Headset;
+use App\Models\HomeLoan;
 use App\Models\User;
 use App\Support\BookingSchedule;
 use Illuminate\View\View;
@@ -39,6 +40,7 @@ class DashboardController extends Controller
                 'today' => $todayBookings->flatten()->count(),
                 'week' => Booking::query()->betweenDates($weekStart, $weekStart->endOfWeek())->count(),
                 'upcoming' => Booking::query()->whereDate('date', '>=', $today)->count(),
+                'atHome' => HomeLoan::query()->outBetween($today, $today)->count(),
                 'headsets' => $usage->where('is_active', true)->count(),
                 'headsetsTotal' => $usage->count(),
                 'users' => User::query()->count(),
