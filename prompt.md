@@ -333,3 +333,8 @@ metti proget quest non prenota quest
 la classe IFTS fa lezione solo dal lunedì al mercoledi invece la 4b il giovedì e venerdì
 
 ---
+## 2026-12-01 11:01:19 CET
+
+sistemi le prenotazioni per i giorni visto che dal lunedì al mercoledi possono usarli sono quelli degli IFTS
+
+---
