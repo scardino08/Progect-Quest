@@ -91,11 +91,30 @@ class AdminTest extends TestCase
 
     public function test_admin_can_add_a_headset(): void
     {
+        Headset::firstWhere('name', 'Meta Quest 2')->delete();
+
         $this->actingAs($this->admin)
             ->post(route('admin.headsets.store'), ['name' => 'Meta Quest 3 n. 5', 'model' => 'quest-3', 'is_active' => 1])
             ->assertSessionHas('status', 'Visore aggiunto.');
 
         $this->assertDatabaseHas('headsets', ['name' => 'Meta Quest 3 n. 5', 'model' => 'quest-3', 'is_active' => true]);
+    }
+
+    public function test_the_lab_has_at_most_five_headsets(): void
+    {
+        $this->assertSame(5, Headset::count());
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.headsets.index'))
+            ->assertOk()
+            ->assertSee('5 visori su 5')
+            ->assertDontSee('Aggiungi un visore');
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.headsets.store'), ['name' => 'Meta Quest 3 n. 5', 'model' => 'quest-3', 'is_active' => 1])
+            ->assertSessionHas('error');
+
+        $this->assertSame(5, Headset::count());
     }
 
     public function test_headset_model_must_be_a_known_model(): void

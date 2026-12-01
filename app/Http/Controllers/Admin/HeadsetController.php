@@ -14,13 +14,21 @@ class HeadsetController extends Controller
     public function index(): View
     {
         return view('admin.headsets', [
+            'maxHeadsets' => (int) config('headsets.max'),
             'headsets' => Headset::query()->withCount(['bookings' => fn ($query) => $query->upcoming()])->orderBy('name')->get(),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        Headset::create($this->validated($request));
+        $headset = $this->validated($request);
+        $maxHeadsets = (int) config('headsets.max');
+
+        if (Headset::query()->count() >= $maxHeadsets) {
+            return back()->with('error', "Il laboratorio ha al massimo {$maxHeadsets} visori: per aggiungerne uno nuovo rinomina o modifica uno di quelli che ci sono.");
+        }
+
+        Headset::create($headset);
 
         return back()->with('status', 'Visore aggiunto.');
     }

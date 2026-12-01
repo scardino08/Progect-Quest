@@ -338,3 +338,8 @@ la classe IFTS fa lezione solo dal lunedì al mercoledi invece la 4b il giovedì
 sistemi le prenotazioni per i giorni visto che dal lunedì al mercoledi possono usarli sono quelli degli IFTS
 
 ---
+## 2026-12-01 11:28:15 CET
+
+ti ricordo che abbbiamo al massimo 5 visori e cambia template nn usare il tuo standard
+
+---

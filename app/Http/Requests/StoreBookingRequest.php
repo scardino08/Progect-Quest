@@ -15,7 +15,7 @@ class StoreBookingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'quantity' => ['required', 'integer', 'min:1'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:'.config('headsets.max')],
         ];
     }
 
@@ -28,6 +28,7 @@ class StoreBookingRequest extends FormRequest
             'quantity.required' => 'Scegli quanti visori ti servono.',
             'quantity.integer' => 'Scegli quanti visori ti servono.',
             'quantity.min' => 'Scegli almeno un visore.',
+            'quantity.max' => 'Il laboratorio ha al massimo '.config('headsets.max').' visori.',
         ];
     }
 
