@@ -1,5 +1,5 @@
 <x-layouts.admin title="Classi">
-    <p class="text-ink/60 dark:text-white/60">Le classi tra cui sceglie chi prenota. Le pause di ogni classe si aggiungono nella scheda Pause.</p>
+    <p class="text-ink/60 dark:text-white/60">Le classi tra cui sceglie chi prenota e i giorni in cui fanno lezione. Le pause di ogni classe si aggiungono nella scheda Pause, solo nei suoi giorni di lezione.</p>
 
     <ul class="mt-6 grid gap-3 sm:grid-cols-2">
         @foreach ($classes as $class)
@@ -11,6 +11,7 @@
                         <span class="text-ink/50 dark:text-white/50">Nome</span>
                         <input name="name" value="{{ $class->name }}" required maxlength="50" class="input font-display font-bold">
                     </label>
+                    <x-school-days-picker :selected="$class->schoolDays()" />
                     <button type="submit" class="btn-secondary">Salva</button>
                 </form>
                 <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-ink/50 dark:text-white/50">
@@ -35,6 +36,7 @@
             <span class="text-ink/50 dark:text-white/50">Nome</span>
             <input name="name" required maxlength="50" placeholder="3A" class="input" value="{{ old('name') }}">
         </label>
+        <x-school-days-picker :selected="old('school_days', array_keys(\App\Models\SchoolClass::WEEK_DAYS))" />
         <button type="submit" class="btn-primary">Aggiungi</button>
     </form>
 </x-layouts.admin>

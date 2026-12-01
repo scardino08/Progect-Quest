@@ -328,3 +328,8 @@ nell'admin metti orari casuali e fai prenotare gli utenti
 metti proget quest non prenota quest
 
 ---
+## 2026-12-01 10:57:50 CET
+
+la classe IFTS fa lezione solo dal lunedì al mercoledi invece la 4b il giovedì e venerdì
+
+---

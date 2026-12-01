@@ -113,8 +113,37 @@ class BreakSessionTest extends TestCase
         BreakSession::factory()->create(['school_class_id' => $this->ifts->id, 'date' => '2026-12-01', 'start' => '10:00', 'end' => '10:15']);
 
         $this->actingAs($this->admin)
-            ->post(route('admin.breaks.store'), ['school_class_id' => SchoolClass::firstWhere('name', '4B')->id, 'date' => '2026-12-01', 'times' => '10:00-10:15'])
+            ->post(route('admin.breaks.store'), ['school_class_id' => SchoolClass::factory()->create()->id, 'date' => '2026-12-01', 'times' => '10:00-10:15'])
             ->assertSessionHasNoErrors();
+    }
+
+    public function test_breaks_can_only_be_set_on_the_class_lesson_days(): void
+    {
+        $fourB = SchoolClass::firstWhere('name', '4B');
+
+        // Thursday 3 December 2026: IFTS has no lessons, 4B does.
+        $this->actingAs($this->admin)
+            ->post(route('admin.breaks.store'), ['school_class_id' => $this->ifts->id, 'date' => '2026-12-03', 'times' => '10:00-10:15'])
+            ->assertSessionHasErrors(['date' => 'La IFTS fa lezione solo lunedì, martedì e mercoledì: scegli uno di questi giorni.']);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.breaks.store'), ['school_class_id' => $fourB->id, 'date' => '2026-12-01', 'times' => '10:00-10:15'])
+            ->assertSessionHasErrors(['date' => 'La 4B fa lezione solo giovedì e venerdì: scegli uno di questi giorni.']);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.breaks.store'), ['school_class_id' => $fourB->id, 'date' => '2026-12-03', 'times' => '10:00-10:15'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, BreakSession::count());
+    }
+
+    public function test_the_admin_break_form_shows_each_class_lesson_days(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('admin.breaks.index'))
+            ->assertOk()
+            ->assertSee('IFTS (lunedì, martedì e mercoledì)')
+            ->assertSee('4B (giovedì e venerdì)');
     }
 
     public function test_admin_sees_upcoming_breaks_of_every_class_with_who_booked(): void

@@ -40,19 +40,46 @@ class AdminSchoolClassTest extends TestCase
     public function test_admin_can_add_a_class(): void
     {
         $this->actingAs($this->admin)
-            ->post(route('admin.classes.store'), ['name' => ' 3A '])
+            ->post(route('admin.classes.store'), ['name' => ' 3A ', 'school_days' => ['5', '1', '1']])
             ->assertSessionHas('status', 'Classe 3A aggiunta.');
 
-        $this->assertDatabaseHas('school_classes', ['name' => '3A']);
+        $this->assertSame([1, 5], SchoolClass::firstWhere('name', '3A')->school_days);
+    }
+
+    public function test_ifts_has_lessons_monday_to_wednesday_and_4b_on_thursday_and_friday(): void
+    {
+        $this->assertSame([1, 2, 3], SchoolClass::firstWhere('name', 'IFTS')->schoolDays());
+        $this->assertSame([4, 5], SchoolClass::firstWhere('name', '4B')->schoolDays());
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.classes.index'))
+            ->assertOk()
+            ->assertSee('name="school_days[]"', false);
+    }
+
+    public function test_a_class_needs_at_least_one_valid_lesson_day(): void
+    {
+        $class = SchoolClass::firstWhere('name', '4B');
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.classes.update', $class), ['name' => '4B'])
+            ->assertSessionHasErrors(['school_days' => 'Scegli almeno un giorno di lezione.']);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.classes.update', $class), ['name' => '4B', 'school_days' => [6]])
+            ->assertSessionHasErrors('school_days.0');
+
+        $this->assertSame([4, 5], $class->fresh()->schoolDays());
     }
 
     public function test_admin_can_rename_a_class(): void
     {
         $class = SchoolClass::firstWhere('name', '4B');
 
-        $this->actingAs($this->admin)->put(route('admin.classes.update', $class), ['name' => '5B'])->assertSessionHas('status');
+        $this->actingAs($this->admin)->put(route('admin.classes.update', $class), ['name' => '5B', 'school_days' => [3, 4]])->assertSessionHas('status');
 
         $this->assertSame('5B', $class->fresh()->name);
+        $this->assertSame([3, 4], $class->fresh()->schoolDays());
     }
 
     public function test_class_names_are_unique(): void

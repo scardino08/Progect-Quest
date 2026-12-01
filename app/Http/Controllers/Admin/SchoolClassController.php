@@ -25,14 +25,14 @@ class SchoolClassController extends Controller
 
     public function store(SaveSchoolClassRequest $request): RedirectResponse
     {
-        $schoolClass = SchoolClass::create(['name' => $request->string('name')->trim()->toString()]);
+        $schoolClass = SchoolClass::create($request->classData());
 
         return back()->with('status', "Classe {$schoolClass->name} aggiunta.");
     }
 
     public function update(SaveSchoolClassRequest $request, SchoolClass $schoolClass): RedirectResponse
     {
-        $schoolClass->update(['name' => $request->string('name')->trim()->toString()]);
+        $schoolClass->update($request->classData());
 
         return back()->with('status', "Classe {$schoolClass->name} aggiornata.");
     }

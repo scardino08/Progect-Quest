@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\BreakSession;
+use App\Models\SchoolClass;
 use App\Support\BookingSchedule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
@@ -48,6 +49,14 @@ class StoreBreakSessionRequest extends FormRequest
         return [
             function (Validator $validator) {
                 if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $schoolClass = SchoolClass::find($this->integer('school_class_id'));
+
+                if (! $schoolClass->hasLessonsOn($this->sessionDate())) {
+                    $validator->errors()->add('date', "La {$schoolClass->name} fa lezione solo {$schoolClass->schoolDaysLabel()}: scegli uno di questi giorni.");
+
                     return;
                 }
 

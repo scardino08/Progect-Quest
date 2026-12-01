@@ -9,7 +9,7 @@
             <span class="font-medium">Classe</span>
             <select name="school_class_id" class="input" required>
                 @foreach ($classes as $class)
-                    <option value="{{ $class->id }}" @selected((int) old('school_class_id', $selectedClass?->id) === $class->id)>{{ $class->name }}</option>
+                    <option value="{{ $class->id }}" @selected((int) old('school_class_id', $selectedClass?->id) === $class->id)>{{ $class->name }} ({{ $class->schoolDaysLabel() }})</option>
                 @endforeach
             </select>
         </label>
