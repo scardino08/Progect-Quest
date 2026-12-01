@@ -318,3 +318,8 @@ testa il lavoro con utenti finti e tutto il resto
 fai il test su http://127.0.0.1:8000/
 
 ---
+## 2026-12-01 10:53:20 CET
+
+nell'admin metti orari casuali e fai prenotare gli utenti
+
+---
