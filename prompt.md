@@ -313,3 +313,8 @@ se ti do un modello 3d in zip lo pupoi mettere?
 testa il lavoro con utenti finti e tutto il resto
 
 ---
+## 2026-12-01 10:51:12 CET
+
+fai il test su http://127.0.0.1:8000/
+
+---
