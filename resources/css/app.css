@@ -4,28 +4,28 @@
 @source '../../storage/framework/views/*.php';
 
 /*
- * "Quaderno e lavagna": by day the app is a squared school notebook
- * (paper, blue biro, yellow highlighter, red margin); by night it is the
- * classroom blackboard (green slate, white and yellow chalk).
+ * Black and yellow on squared paper: by day black ink on a white squared
+ * notebook with a yellow highlighter; by night the same page in negative,
+ * yellow squares on black.
  */
 @theme {
     --font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
     --font-display: 'Archivo', 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
 
-    /* Biro blue: links, primary actions, the headset's colour. */
-    --color-iris: #2340b8;
+    /* Black ink: links and primary actions. */
+    --color-iris: #000000;
     /* "Libero": free headsets and open breaks. */
     --color-lumen: #1f8a4c;
-    /* Fuchsia highlighter: what is yours. */
-    --color-flare: #c8246b;
-    /* Yellow highlighter and the red notebook margin. */
-    --color-marker: #ffe45c;
-    --color-margin: #e5534b;
+    /* Dark gold: what is yours. */
+    --color-flare: #8a6100;
+    /* Yellow highlighter, also used for the notebook margin. */
+    --color-marker: #ffd400;
+    --color-margin: #ffd400;
 
     /* Paper, ink and blackboard. */
-    --color-mist: #fbfcfe;
-    --color-ink: #1a2233;
-    --color-night: #1d2b26;
+    --color-mist: #fcfcfb;
+    --color-ink: #000000;
+    --color-night: #000000;
 
     /* Paper corners, not pills. */
     --radius-lg: 0.375rem;
@@ -53,29 +53,29 @@
 
 @layer base {
     :root {
-        --grid-line: rgb(35 64 184 / 0.09);
+        --grid-line: rgb(0 0 0 / 0.06);
         --grid-size: 24px;
-        --cover: #2340b8;
+        --cover: #000000;
         --sheet: #ffffff;
-        --sheet-border: #d6deeb;
-        --button: #2340b8;
-        --button-hover: #1a3092;
-        --button-text: #ffffff;
+        --sheet-border: #d4d4d0;
+        --button: #000000;
+        --button-hover: #2a2a2a;
+        --button-text: #ffd400;
     }
 
     @media (prefers-color-scheme: dark) {
         :root {
-            --color-iris: #9db7ff;
+            --color-iris: #ffd400;
             --color-lumen: #7fe0a4;
-            --color-flare: #ff8fc0;
-            --color-ink: #eef2ea;
-            --grid-line: rgb(238 242 234 / 0.045);
-            --cover: #2c4f7c;
-            --sheet: rgb(255 255 255 / 0.035);
-            --sheet-border: rgb(238 242 234 / 0.12);
-            --button: #ffe45c;
-            --button-hover: #fff09a;
-            --button-text: #1d2b26;
+            --color-flare: #ffd400;
+            --color-ink: #f7f7f2;
+            --grid-line: rgb(255 212 0 / 0.07);
+            --cover: #161616;
+            --sheet: rgb(255 255 255 / 0.04);
+            --sheet-border: rgb(255 255 255 / 0.14);
+            --button: #ffd400;
+            --button-hover: #ffe34d;
+            --button-text: #000000;
         }
     }
 
@@ -94,8 +94,8 @@
         position: fixed;
         inset-block: 0;
         left: clamp(0.5rem, 3vw, 3rem);
-        width: 2px;
-        background: color-mix(in oklab, var(--color-margin) 55%, transparent);
+        width: 3px;
+        background: var(--color-margin);
         pointer-events: none;
         z-index: 0;
     }
@@ -110,10 +110,6 @@
         body {
             background-color: var(--color-night);
         }
-
-        body::before {
-            display: none;
-        }
     }
 
     h1,
@@ -124,7 +120,7 @@
 
     ::selection {
         background: var(--color-marker);
-        color: #1a2233;
+        color: #000000;
     }
 
     :focus-visible {
@@ -143,12 +139,12 @@
     }
 }
 
-/* The notebook cover: solid biro blue with its own faint squares. */
+/* The notebook cover: black with faint yellow squares. */
 @utility bg-lens {
     background-color: var(--cover);
     background-image:
-        linear-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(255 255 255 / 0.08) 1px, transparent 1px);
+        linear-gradient(rgb(255 212 0 / 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(255 212 0 / 0.16) 1px, transparent 1px);
     background-size: 12px 12px;
 }
 
@@ -201,7 +197,7 @@
 
 /* The "next free break" note stuck on the page. */
 @utility post-it {
-    @apply rounded-sm text-[#2a2410];
+    @apply rounded-sm text-black;
     background-color: var(--color-marker);
     box-shadow: 0 10px 18px -12px rgb(26 34 51 / 0.45);
     transform: rotate(-1.5deg);
@@ -213,7 +209,7 @@
     background-color: var(--sheet);
 
     &[aria-pressed='true'] {
-        @apply border-ink bg-marker text-[#1a2233] dark:border-marker;
+        @apply border-black bg-marker text-black dark:border-marker;
     }
 }
 
@@ -221,7 +217,7 @@
     @apply rounded-full bg-ink/10 px-1.5 text-xs tabular-nums dark:bg-white/15;
 
     [aria-pressed='true'] > & {
-        @apply bg-[#1a2233]/10;
+        @apply bg-black/10;
     }
 }
 
@@ -247,19 +243,19 @@
     }
 
     .game-card:hover .game-card-inner {
-        box-shadow: 0 6px 0 -1px var(--to);
+        box-shadow: 0 6px 0 -1px var(--color-marker);
     }
 
     .game-card.is-tilting .game-card-inner {
         transition: transform 0.08s linear, box-shadow 0.3s ease;
     }
 
-    /* Each genre is a coloured exercise-book cover with its squares. */
+    /* Every game gets a black exercise-book cover with yellow squares. */
     .game-cover {
-        background-color: var(--from);
+        background-color: #000000;
         background-image:
-            linear-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px),
-            linear-gradient(90deg, rgb(255 255 255 / 0.12) 1px, transparent 1px);
+            linear-gradient(rgb(255 212 0 / 0.16) 1px, transparent 1px),
+            linear-gradient(90deg, rgb(255 212 0 / 0.16) 1px, transparent 1px);
         background-size: 16px 16px;
     }
 

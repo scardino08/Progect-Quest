@@ -463,11 +463,11 @@ export function mountHeadset(container, key, { interactive = true, autoRotateSpe
     const keyLight = new DirectionalLight(0xffffff, 1.6);
     keyLight.position.set(3, 5, 5);
     scene.add(keyLight);
-    // Rim lights in biro blue and highlighter yellow.
-    const violet = new DirectionalLight(0x2340b8, 2.2);
+    // Rim lights in yellow and white.
+    const violet = new DirectionalLight(0xffd400, 2.0);
     violet.position.set(-5, 1.5, -4);
     scene.add(violet);
-    const cyan = new DirectionalLight(0xffe45c, 1.4);
+    const cyan = new DirectionalLight(0xffffff, 1.2);
     cyan.position.set(5, -1, -3);
     scene.add(cyan);
 

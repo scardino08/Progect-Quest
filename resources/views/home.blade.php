@@ -36,16 +36,16 @@
                 </span>
                 @if ($nextFree)
                     <div>
-                        <p class="text-xs text-[#2a2410]/70">Prossima pausa libera{{ $schoolClass ? ', '.$schoolClass->name : '' }}</p>
+                        <p class="text-xs text-[#000]/70">Prossima pausa libera{{ $schoolClass ? ', '.$schoolClass->name : '' }}</p>
                         <p class="font-display text-lg leading-tight font-bold">
                             {{ $nextFree['session']->label() }}
-                            <span class="text-sm font-semibold text-[#2a2410]/70">{{ $nextFree['session']->date->isToday() ? 'oggi' : $nextFree['session']->date->translatedFormat('l j') }}</span>
+                            <span class="text-sm font-semibold text-[#000]/70">{{ $nextFree['session']->date->isToday() ? 'oggi' : $nextFree['session']->date->translatedFormat('l j') }}</span>
                         </p>
-                        <p class="text-xs text-[#2a2410]/70">{{ $nextFree['free'] }} su {{ $headsets->count() }} visori liberi</p>
+                        <p class="text-xs text-[#000]/70">{{ $nextFree['free'] }} su {{ $headsets->count() }} visori liberi</p>
                     </div>
                 @else
                     <div>
-                        <p class="text-xs text-[#2a2410]/70">Prossima pausa libera</p>
+                        <p class="text-xs text-[#000]/70">Prossima pausa libera</p>
                         <p class="font-semibold">Nessuna pausa libera in programma</p>
                     </div>
                 @endif

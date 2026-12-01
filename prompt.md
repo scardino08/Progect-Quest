@@ -343,3 +343,13 @@ sistemi le prenotazioni per i giorni visto che dal lunedì al mercoledi possono 
 ti ricordo che abbbiamo al massimo 5 visori e cambia template nn usare il tuo standard
 
 ---
+## 2026-12-01 12:35:04 CET
+
+prova altri colori7
+
+---
+## 2026-12-01 12:38:15 CET
+
+nero e giallo
+
+---

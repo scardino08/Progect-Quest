@@ -42,7 +42,7 @@
                                 @else
                                 <span class="game-orb game-orb-a"></span>
                                 <span class="game-orb game-orb-b"></span>
-                                <svg class="game-icon absolute top-1/2 left-1/2 size-20 text-white drop-shadow-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <svg class="game-icon absolute top-1/2 left-1/2 size-20 text-marker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="{{ $look['icon'] }}" />
                                 </svg>
                                 @endif

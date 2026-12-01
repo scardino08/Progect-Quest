@@ -5,8 +5,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#fbfcfe" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#1d2b26" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
     <title>{{ $title ? $title.' – ' : '' }}{{ config('app.name') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +15,7 @@
 </head>
 <body class="min-h-screen font-sans text-ink antialiased dark:text-white">
     <div class="relative z-10 flex min-h-screen flex-col">
-        <header class="sticky top-0 z-30 border-b-2 border-ink bg-mist dark:border-white/20 dark:bg-night">
+        <header class="sticky top-0 z-30 border-b-2 border-black bg-mist dark:border-marker dark:bg-night">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
                 <a href="{{ route('home') }}" class="group flex items-center gap-3">
                     <x-logo class="h-7 w-auto" />
