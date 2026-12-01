@@ -1,7 +1,8 @@
 @props(['calendar', 'route', 'anchor' => null])
 
 @php
-    $weekUrl = fn ($week) => route($route, $week ? ['settimana' => $week->toDateString()] : []).($anchor ? '#'.$anchor : '');
+    $classParam = $calendar->schoolClass ? ['classe' => $calendar->schoolClass->id] : [];
+    $weekUrl = fn ($week) => route($route, [...($week ? ['settimana' => $week->toDateString()] : []), ...$classParam]).($anchor ? '#'.$anchor : '');
     $canBook = auth()->check();
 @endphp
 
@@ -55,7 +56,7 @@
                             @endphp
                             <td class="align-top">
                                 <{{ $tag }}
-                                    @if ($tag === 'a') href="{{ route('bookings.create', ['data' => $day->toDateString(), 'fascia' => $slot]) }}" @endif
+                                    @if ($tag === 'a') href="{{ route('bookings.create', ['data' => $day->toDateString(), 'fascia' => $slot, ...$classParam]) }}" @endif
                                     @class([
                                         'group relative block h-full rounded-2xl border p-2.5 transition duration-200',
                                         'border-lumen/30 bg-gradient-to-br from-lumen/15 to-iris/10 dark:from-lumen/15 dark:to-iris/15' => $open && $booked === 0,

@@ -28,26 +28,30 @@
             @if (! $isBookableToday)
                 <p class="mt-6 text-ink/60 dark:text-white/60">Oggi il laboratorio è chiuso.</p>
             @else
-                <ol class="mt-4 grid gap-2">
-                    @foreach ($slots as $slot => $times)
-                        @php($bookings = $todayBookings->get($slot, collect()))
-                        <li class="grid grid-cols-[6.5rem_1fr] items-start gap-3 rounded-2xl px-3 py-2.5 {{ $bookings->isEmpty() ? '' : 'bg-iris/[0.06] dark:bg-iris/10' }}">
-                            <span class="font-display pt-0.5 text-xs font-medium text-ink/60 dark:text-white/50">{{ $times['start'] }}–{{ $times['end'] }}</span>
-                            @if ($bookings->isEmpty())
-                                <span class="text-sm text-ink/40 dark:text-white/30">Nessuna prenotazione</span>
-                            @else
+                @if ($todayBookings->isEmpty())
+                    <p class="mt-6 text-ink/60 dark:text-white/60">Nessuna prenotazione per oggi.</p>
+                @else
+                    <ol class="mt-4 grid gap-2">
+                        @foreach ($todayBookings as $label => $bookings)
+                            <li class="grid grid-cols-[6.5rem_1fr] items-start gap-3 rounded-2xl bg-iris/[0.06] px-3 py-2.5 dark:bg-iris/10">
+                                <span class="font-display pt-0.5 text-xs font-medium text-ink/60 dark:text-white/50">{{ $label }}</span>
                                 <ul class="grid gap-1 text-sm">
                                     @foreach ($bookings as $booking)
                                         <li class="flex flex-wrap justify-between gap-x-3">
-                                            <span class="font-medium">{{ $booking->user->name }}</span>
+                                            <span>
+                                                <span class="font-medium">{{ $booking->user->name }}</span>
+                                                @if ($booking->schoolClass)
+                                                    <span class="text-ink/50 dark:text-white/40">({{ $booking->schoolClass->name }})</span>
+                                                @endif
+                                            </span>
                                             <span class="text-ink/60 dark:text-white/60">{{ $booking->headset->name }}</span>
                                         </li>
                                     @endforeach
                                 </ul>
-                            @endif
-                        </li>
-                    @endforeach
-                </ol>
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
             @endif
 
             <a href="{{ route('admin.bookings') }}" class="btn-secondary mt-5">Tutte le prenotazioni</a>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Headset;
+use App\Models\SchoolClass;
 use App\Support\BookingSchedule;
 use App\Support\WeekCalendar;
 use Illuminate\Http\Request;
@@ -12,11 +13,12 @@ class HomeController extends Controller
 {
     public function __invoke(Request $request, BookingSchedule $schedule): View
     {
-        $calendar = WeekCalendar::build($schedule, CalendarController::requestedWeek($request), $request->user());
+        $schoolClass = SchoolClass::selectedFor($request);
+        $calendar = WeekCalendar::build($schedule, CalendarController::requestedWeek($request), $request->user(), $schoolClass);
 
-        $thisWeek = $calendar->isCurrentWeek ? $calendar : WeekCalendar::build($schedule);
+        $thisWeek = $calendar->isCurrentWeek ? $calendar : WeekCalendar::build($schedule, schoolClass: $schoolClass);
         $nextFree = $thisWeek->nextAvailable()
-            ?? WeekCalendar::build($schedule, $schedule->weekStart()->addWeek())->nextAvailable();
+            ?? WeekCalendar::build($schedule, $schedule->weekStart()->addWeek(), schoolClass: $schoolClass)->nextAvailable();
 
         $headsets = Headset::active()->orderBy('name')->get();
 
@@ -26,6 +28,7 @@ class HomeController extends Controller
                 ->map(fn (array $model, string $key) => [...$model, 'key' => $key, 'count' => $headsets->where('model', $key)->count()])
                 ->filter(fn (array $model) => $model['count'] > 0),
             'calendar' => $calendar,
+            'classes' => SchoolClass::query()->orderBy('name')->get(),
             'nextFree' => $nextFree,
         ]);
     }

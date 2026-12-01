@@ -6,7 +6,7 @@
         <h1 class="font-display mt-1 text-3xl font-bold tracking-tight">{{ $title }}</h1>
 
         <nav class="mt-6 flex gap-6 border-b border-ink/10 text-sm text-ink/60 dark:border-white/10 dark:text-white/60">
-            @foreach (['admin.dashboard' => 'Panoramica', 'admin.calendar' => 'Calendario', 'admin.bookings' => 'Prenotazioni', 'admin.headsets.index' => 'Visori', 'admin.users.index' => 'Utenti'] as $route => $label)
+            @foreach (['admin.dashboard' => 'Panoramica', 'admin.calendar' => 'Calendario', 'admin.bookings' => 'Prenotazioni', 'admin.classes.index' => 'Classi', 'admin.headsets.index' => 'Visori', 'admin.users.index' => 'Utenti'] as $route => $label)
                 <a href="{{ route($route) }}" @class([
                     '-mb-px border-b-2 pb-3',
                     'border-iris font-semibold text-ink dark:text-white' => request()->routeIs($route),

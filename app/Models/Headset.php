@@ -43,15 +43,15 @@ class Headset extends Model
     }
 
     /**
-     * Active headsets that nobody has booked for the given break.
+     * Active headsets that nobody has booked at any time between start and end.
      *
      * @param  Builder<Headset>  $query
      */
-    public function scopeFreeAt(Builder $query, CarbonInterface $date, string $slot): void
+    public function scopeFreeAt(Builder $query, CarbonInterface $date, string $start, string $end): void
     {
         $query->active()->whereDoesntHave(
             'bookings',
-            fn (Builder $bookings) => $bookings->whereDate('date', $date)->where('slot', $slot),
+            fn (Builder $bookings) => $bookings->overlapping($date, $start, $end),
         );
     }
 

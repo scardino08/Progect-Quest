@@ -65,8 +65,13 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($this->admin)
             ->get(route('admin.dashboard'))
-            ->assertSeeInOrder(['Oggi', '10:45–11:00', 'Nessuna prenotazione', '11:45–12:00', 'Giulia Verdi', 'Meta Quest 2'])
+            ->assertSeeInOrder(['Oggi', '11:45–12:00', 'Giulia Verdi', 'Meta Quest 2'])
             ->assertDontSee('Luca Neri');
+    }
+
+    public function test_dashboard_says_when_there_are_no_bookings_today(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertSee('Nessuna prenotazione per oggi.');
     }
 
     public function test_dashboard_says_when_the_lab_is_closed(): void

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'headset_id', 'date', 'slot'])]
+#[Fillable(['user_id', 'school_class_id', 'headset_id', 'date', 'slot', 'end'])]
 class Booking extends Model
 {
     /** @use HasFactory<BookingFactory> */
@@ -33,6 +33,14 @@ class Booking extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<SchoolClass, $this>
+     */
+    public function schoolClass(): BelongsTo
+    {
+        return $this->belongsTo(SchoolClass::class);
     }
 
     /**
@@ -63,9 +71,27 @@ class Booking extends Model
         $query->whereDate('date', '>=', $from)->whereDate('date', '<=', $to);
     }
 
+    /**
+     * Bookings on the given day whose time overlaps start-end.
+     *
+     * @param  Builder<Booking>  $query
+     */
+    public function scopeOverlapping(Builder $query, CarbonInterface $date, string $start, string $end): void
+    {
+        $query->whereDate('date', $date)->where('slot', '<', $end)->where('end', '>', $start);
+    }
+
+    /**
+     * Whether the booking overlaps the given time on its own day.
+     */
+    public function overlaps(string $start, string $end): bool
+    {
+        return $this->slot < $end && $this->end > $start;
+    }
+
     public function slotLabel(): string
     {
-        return app(BookingSchedule::class)->slotLabel($this->slot);
+        return $this->end ? "{$this->slot}–{$this->end}" : app(BookingSchedule::class)->slotLabel($this->slot);
     }
 
     public function hasStarted(): bool

@@ -5,6 +5,8 @@
             Clicca su una pausa libera per prenotare. Si può prenotare fino a {{ config('booking.max_days_ahead') }} giorni in anticipo.
         </p>
 
-        <x-week-calendar :calendar="$calendar" route="calendar" class="mt-8" />
+        <x-class-picker :classes="$classes" :selected="$calendar->schoolClass" route="calendar" class="mt-8" />
+
+        <x-week-calendar :calendar="$calendar" route="calendar" class="mt-6" />
     </div>
 </x-layouts.app>

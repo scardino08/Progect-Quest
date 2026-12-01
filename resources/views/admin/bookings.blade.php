@@ -24,6 +24,7 @@
                     <tr>
                         <th class="p-3 font-medium">Giorno</th>
                         <th class="p-3 font-medium">Orario</th>
+                        <th class="p-3 font-medium">Classe</th>
                         <th class="p-3 font-medium">Visore</th>
                         <th class="p-3 font-medium">Prenotato da</th>
                         <th class="p-3"></th>
@@ -34,6 +35,7 @@
                         <tr>
                             <td class="p-3 capitalize">{{ $booking->date->translatedFormat('D j M') }}</td>
                             <td class="p-3">{{ $booking->slotLabel() }}</td>
+                            <td class="p-3">{{ $booking->schoolClass?->name ?? '—' }}</td>
                             <td class="p-3">{{ $booking->headset->name }}</td>
                             <td class="p-3">
                                 {{ $booking->user->name }}

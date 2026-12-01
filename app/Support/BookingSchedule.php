@@ -74,11 +74,14 @@ class BookingSchedule
     }
 
     /**
-     * Whether a new booking can be made for this date and slot.
+     * Whether a new booking can be made for this date and slot. The slot must
+     * be one of the given breaks, by default the standard timetable.
+     *
+     * @param  Collection<string, array{start: string, end: string}>|null  $slots
      */
-    public function isBookable(CarbonInterface $date, string $slot): bool
+    public function isBookable(CarbonInterface $date, string $slot, ?Collection $slots = null): bool
     {
-        return $this->hasSlot($slot)
+        return ($slots ?? $this->slots())->has($slot)
             && $this->isBookableDay($date)
             && ! $this->hasStarted($date, $slot)
             && $date->lte($this->lastBookableDate());

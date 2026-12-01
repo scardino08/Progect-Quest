@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Booking;
 use App\Models\Headset;
+use App\Models\SchoolClass;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -104,7 +105,7 @@ class HomePageTest extends TestCase
             ->assertOk()
             ->assertSee('Settimana dal 7 dicembre')
             ->assertSee('Prenotati: '.$headset->name)
-            ->assertSee(route('home', ['settimana' => '2026-12-14']).'#calendario');
+            ->assertSee(route('home', ['settimana' => '2026-12-14', 'classe' => SchoolClass::first()->id]).'#calendario');
     }
 
     public function test_invalid_week_is_rejected(): void

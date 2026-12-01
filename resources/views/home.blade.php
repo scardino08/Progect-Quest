@@ -57,6 +57,8 @@
     <section id="calendario" class="mx-auto max-w-6xl scroll-mt-24 px-4 pb-16">
         <h2 class="font-display text-2xl font-bold tracking-tight">Prenotazioni della settimana</h2>
 
+        <x-class-picker :classes="$classes" :selected="$calendar->schoolClass" route="home" anchor="calendario" class="mt-6" />
+
         <x-week-calendar :calendar="$calendar" route="home" anchor="calendario" class="mt-6" />
 
         <p class="mt-4 text-sm text-ink/60 dark:text-white/50">

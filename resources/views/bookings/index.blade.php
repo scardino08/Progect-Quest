@@ -22,7 +22,7 @@
                         <div class="grow">
                             <p class="font-semibold">{{ $booking->headset->name }}</p>
                             <p class="text-sm text-ink/60 dark:text-white/60">
-                                <span class="capitalize">{{ $booking->date->translatedFormat('l') }}</span>, pausa {{ $booking->slotLabel() }}
+                                <span class="capitalize">{{ $booking->date->translatedFormat('l') }}</span>, pausa {{ $booking->slotLabel() }}@if ($booking->schoolClass), classe {{ $booking->schoolClass->name }}@endif
                             </p>
                         </div>
                         @can('delete', $booking)

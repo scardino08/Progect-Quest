@@ -14,7 +14,7 @@ class BookingController extends Controller
         $request->validate(['data' => ['nullable', 'date_format:Y-m-d']]);
 
         $bookings = Booking::query()
-            ->with(['user', 'headset'])
+            ->with(['user', 'headset', 'schoolClass'])
             ->when(
                 $request->filled('data'),
                 fn ($query) => $query->whereDate('date', $request->string('data')->toString())->orderBy('slot'),

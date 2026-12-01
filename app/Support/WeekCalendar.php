@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Booking;
 use App\Models\Headset;
+use App\Models\SchoolClass;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -26,13 +27,18 @@ class WeekCalendar
         public readonly int $total,
         public readonly bool $isCurrentWeek,
         public readonly bool $showsBookers = false,
+        public readonly ?SchoolClass $schoolClass = null,
     ) {}
 
-    public static function build(BookingSchedule $schedule, ?CarbonImmutable $date = null, ?User $user = null): self
+    /**
+     * The week of the given date, showing the breaks of the given class
+     * (the standard timetable when no class is given).
+     */
+    public static function build(BookingSchedule $schedule, ?CarbonImmutable $date = null, ?User $user = null, ?SchoolClass $schoolClass = null): self
     {
         $weekStart = $schedule->weekStart($date);
         $days = $schedule->daysOfWeek($weekStart);
-        $slots = $schedule->slots();
+        $slots = $schoolClass?->slots() ?? $schedule->slots();
 
         $headsets = Headset::active()->orderBy('name')->pluck('name', 'id');
 
@@ -43,19 +49,24 @@ class WeekCalendar
             ->betweenDates($weekStart, $weekStart->endOfWeek())
             ->whereIn('headset_id', $headsets->keys())
             ->when($showsBookers, fn ($query) => $query->with('user:id,name'))
-            ->get(['headset_id', 'user_id', 'date', 'slot'])
-            ->groupBy(fn (Booking $booking) => $booking->date->toDateString().'|'.$booking->slot);
+            ->get(['headset_id', 'user_id', 'date', 'slot', 'end'])
+            ->groupBy(fn (Booking $booking) => $booking->date->toDateString());
 
         $cells = [];
 
         foreach ($days as $day) {
-            foreach ($slots->keys() as $slot) {
-                $cellBookings = $bookings->get($day->toDateString().'|'.$slot, collect());
+            $dayBookings = $bookings->get($day->toDateString(), collect());
+
+            foreach ($slots as $slot => $times) {
+                // Any booking overlapping this break takes its headset, whatever the class.
+                $cellBookings = $dayBookings
+                    ->filter(fn (Booking $booking) => $booking->overlaps($times['start'], $times['end']))
+                    ->unique('headset_id');
 
                 $cells[$day->toDateString()][$slot] = [
                     'free' => $headsets->count() - $cellBookings->count(),
                     'mine' => $user ? $cellBookings->where('user_id', $user->id)->count() : 0,
-                    'bookable' => $schedule->isBookable($day, $slot),
+                    'bookable' => $schedule->isBookable($day, $slot, $slots),
                     'booked' => $headsets->only($cellBookings->pluck('headset_id'))->values()->all(),
                     'bookers' => $showsBookers ? self::bookers($cellBookings, $headsets) : [],
                 ];
@@ -70,6 +81,7 @@ class WeekCalendar
             total: $headsets->count(),
             isCurrentWeek: $weekStart->equalTo($schedule->weekStart()),
             showsBookers: $showsBookers,
+            schoolClass: $schoolClass,
         );
     }
 

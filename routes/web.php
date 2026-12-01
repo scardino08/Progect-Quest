@@ -42,6 +42,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/visori', [Admin\HeadsetController::class, 'store'])->name('headsets.store');
         Route::put('/visori/{headset}', [Admin\HeadsetController::class, 'update'])->name('headsets.update');
 
+        Route::get('/classi', [Admin\SchoolClassController::class, 'index'])->name('classes.index');
+        Route::post('/classi', [Admin\SchoolClassController::class, 'store'])->name('classes.store');
+        Route::put('/classi/{schoolClass}', [Admin\SchoolClassController::class, 'update'])->name('classes.update');
+        Route::delete('/classi/{schoolClass}', [Admin\SchoolClassController::class, 'destroy'])->name('classes.destroy');
+
         Route::get('/utenti', [Admin\UserController::class, 'index'])->name('users.index');
         Route::put('/utenti/{user}', [Admin\UserController::class, 'update'])->name('users.update');
     });

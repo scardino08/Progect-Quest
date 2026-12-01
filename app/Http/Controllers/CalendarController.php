@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SchoolClass;
 use App\Support\BookingSchedule;
 use App\Support\WeekCalendar;
 use Carbon\CarbonImmutable;
@@ -13,7 +14,8 @@ class CalendarController extends Controller
     public function __invoke(Request $request, BookingSchedule $schedule): View
     {
         return view('calendar', [
-            'calendar' => WeekCalendar::build($schedule, self::requestedWeek($request), $request->user()),
+            'calendar' => WeekCalendar::build($schedule, self::requestedWeek($request), $request->user(), SchoolClass::selectedFor($request)),
+            'classes' => SchoolClass::query()->orderBy('name')->get(),
         ]);
     }
 

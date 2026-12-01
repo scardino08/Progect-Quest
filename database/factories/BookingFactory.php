@@ -22,6 +22,7 @@ class BookingFactory extends Factory
             'headset_id' => Headset::factory(),
             'date' => today()->addWeek()->startOfWeek(),
             'slot' => '09:45',
+            'end' => fn (array $attributes) => date('H:i', strtotime($attributes['slot']) + 15 * 60),
         ];
     }
 }

@@ -22,11 +22,12 @@ class DashboardController extends Controller
         $weekStart = $schedule->weekStart();
 
         $todayBookings = Booking::query()
-            ->with(['user', 'headset'])
+            ->with(['user', 'headset', 'schoolClass'])
             ->whereDate('date', $today)
             ->orderBy('slot')
+            ->orderBy('end')
             ->get()
-            ->groupBy('slot');
+            ->groupBy(fn (Booking $booking) => $booking->slotLabel());
 
         $usage = Headset::query()
             ->withCount(['bookings as recent_bookings_count' => fn ($query) => $query->betweenDates($today->copy()->subDays(self::USAGE_DAYS - 1), $today)])
@@ -43,7 +44,6 @@ class DashboardController extends Controller
                 'users' => User::query()->count(),
             ],
             'isBookableToday' => $schedule->isBookableDay($today),
-            'slots' => $schedule->slots(),
             'todayBookings' => $todayBookings,
             'usage' => $usage,
             'usageMax' => max(1, (int) $usage->max('recent_bookings_count')),

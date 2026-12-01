@@ -218,3 +218,15 @@ nell'amministrazione fai in modo che si veda anche chi li ha prenotati
 la prenotazinoe del visore falla random
 
 ---
+
+## 2026-12-01 09:49:28 CET
+
+sopra il calendario fai senala
+
+---
+
+## 2026-12-01 09:53:18 CET
+
+sopra ill  calendario fai scegliere che classe sei e in base a quello nel calendario vedi le pause
+
+---
