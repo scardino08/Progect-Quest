@@ -21,8 +21,8 @@
                     <span class="font-display text-base font-bold tracking-tight">{{ config('app.name') }}</span>
                 </a>
                 <nav class="flex flex-wrap items-center gap-1 text-sm">
+                    <x-nav-link route="games.index">Giochi</x-nav-link>
                     @auth
-                        <x-nav-link route="breaks.index">Pause</x-nav-link>
                         <x-nav-link route="bookings.index">Le mie prenotazioni</x-nav-link>
                         @can('admin')
                             <x-nav-link route="admin.dashboard" active="admin.*">Amministrazione</x-nav-link>

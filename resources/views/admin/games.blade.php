@@ -1,0 +1,67 @@
+<x-layouts.admin title="Giochi">
+    <p class="text-ink/60 dark:text-white/60">I giochi che compaiono nella pagina Giochi, visibile a tutti.</p>
+
+    @php($models = \App\Models\Headset::models())
+
+    @if ($games->isNotEmpty())
+        <ul class="mt-6 grid gap-3">
+            @foreach ($games as $game)
+                <li class="card p-4">
+                    <form method="POST" action="{{ route('admin.games.update', $game) }}" class="grid gap-3 md:grid-cols-[1fr_2fr_auto_auto] md:items-end">
+                        @csrf
+                        @method('PUT')
+                        <label class="flex flex-col gap-1 text-sm">
+                            <span class="text-ink/50 dark:text-white/50">Nome</span>
+                            <input name="name" value="{{ $game->name }}" required maxlength="100" class="input font-semibold">
+                        </label>
+                        <label class="flex flex-col gap-1 text-sm">
+                            <span class="text-ink/50 dark:text-white/50">Descrizione</span>
+                            <input name="description" value="{{ $game->description }}" maxlength="500" class="input">
+                        </label>
+                        <fieldset class="flex flex-wrap gap-3 pb-2 text-sm">
+                            <legend class="sr-only">Funziona su</legend>
+                            @foreach ($models as $key => $model)
+                                <label class="flex items-center gap-1.5">
+                                    <input type="checkbox" name="models[]" value="{{ $key }}" class="size-4 accent-iris" @checked(in_array($key, $game->models ?? []))>
+                                    {{ $model['name'] }}
+                                </label>
+                            @endforeach
+                        </fieldset>
+                        <div class="flex gap-2">
+                            <button type="submit" class="btn-secondary">Salva</button>
+                        </div>
+                    </form>
+                    <form method="POST" action="{{ route('admin.games.destroy', $game) }}" class="mt-2 text-right"
+                          onsubmit="return confirm(@js('Eliminare '.$game->name.'?'))">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="text-sm font-medium text-rose-600 hover:underline dark:text-rose-300">Elimina</button>
+                    </form>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+
+    <h2 class="font-display mt-10 text-xl font-bold tracking-tight">Aggiungi un gioco</h2>
+    <form method="POST" action="{{ route('admin.games.store') }}" class="card mt-4 grid gap-3 p-4 md:grid-cols-[1fr_2fr_auto_auto] md:items-end">
+        @csrf
+        <label class="flex flex-col gap-1 text-sm">
+            <span class="text-ink/50 dark:text-white/50">Nome</span>
+            <input name="name" required maxlength="100" class="input" value="{{ old('name') }}">
+        </label>
+        <label class="flex flex-col gap-1 text-sm">
+            <span class="text-ink/50 dark:text-white/50">Descrizione</span>
+            <input name="description" maxlength="500" class="input" value="{{ old('description') }}" placeholder="Di cosa si tratta, in una frase">
+        </label>
+        <fieldset class="flex flex-wrap gap-3 pb-2 text-sm">
+            <legend class="sr-only">Funziona su</legend>
+            @foreach ($models as $key => $model)
+                <label class="flex items-center gap-1.5">
+                    <input type="checkbox" name="models[]" value="{{ $key }}" class="size-4 accent-iris" @checked(in_array($key, old('models', array_keys($models))))>
+                    {{ $model['name'] }}
+                </label>
+            @endforeach
+        </fieldset>
+        <button type="submit" class="btn-primary">Aggiungi</button>
+    </form>
+</x-layouts.admin>

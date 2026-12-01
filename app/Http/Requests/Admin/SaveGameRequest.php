@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use App\Models\Game;
+use App\Models\Headset;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class SaveGameRequest extends FormRequest
+{
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    public function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:100', Rule::unique(Game::class)->ignore($this->route('game'))],
+            'description' => ['nullable', 'string', 'max:500'],
+            'models' => ['required', 'array', 'min:1'],
+            'models.*' => ['string', Rule::in(array_keys(Headset::models()))],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Inserisci il nome del gioco.',
+            'name.unique' => 'Questo gioco c\'è già.',
+            'models.required' => 'Scegli su quali visori funziona.',
+            'models.min' => 'Scegli su quali visori funziona.',
+        ];
+    }
+
+    /**
+     * @return array{name: string, description: ?string, models: array<int, string>}
+     */
+    public function gameData(): array
+    {
+        return [
+            'name' => $this->string('name')->trim()->toString(),
+            'description' => $this->filled('description') ? $this->string('description')->trim()->toString() : null,
+            'models' => array_values(array_unique($this->input('models'))),
+        ];
+    }
+}

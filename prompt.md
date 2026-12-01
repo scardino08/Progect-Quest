@@ -272,3 +272,9 @@ pausa IFTS: - 10.00 / 10.15   11.00 / 11.15   12.00 / 12.15 questo il lunedì
 allora togli il calendario e fai in modo che e l'amministratore a scegliere quando fare le pause
 
 ---
+
+## 2026-12-01 10:31:07 CET
+
+al posto di pausa nella navbar metti giochi
+
+---
