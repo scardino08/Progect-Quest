@@ -105,7 +105,7 @@ class HomePageTest extends TestCase
             ->assertOk()
             ->assertSee('Settimana dal 7 dicembre')
             ->assertSee('Prenotati: '.$headset->name)
-            ->assertSee(route('home', ['settimana' => '2026-12-14', 'classe' => SchoolClass::first()->id]).'#calendario');
+            ->assertSee(route('home', ['settimana' => '2026-12-14', 'classe' => SchoolClass::orderBy('name')->first()->id]).'#calendario');
     }
 
     public function test_invalid_week_is_rejected(): void

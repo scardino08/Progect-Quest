@@ -34,7 +34,8 @@ class AdminSchoolClassTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.classes.index'))
             ->assertOk()
-            ->assertSee('Orario standard')
+            ->assertSee('IFTS')
+            ->assertSee('4B')
             ->assertSee("08:45-09:00\n09:45-10:00", false);
     }
 
@@ -90,7 +91,7 @@ class AdminSchoolClassTest extends TestCase
     public function test_class_names_are_unique(): void
     {
         $this->actingAs($this->admin)
-            ->post(route('admin.classes.store'), ['name' => 'Orario standard', 'breaks' => '09:00-09:15'])
+            ->post(route('admin.classes.store'), ['name' => 'IFTS', 'breaks' => '09:00-09:15'])
             ->assertSessionHasErrors(['name' => 'Esiste già una classe con questo nome.']);
     }
 
@@ -101,6 +102,7 @@ class AdminSchoolClassTest extends TestCase
         $this->actingAs($this->admin)->delete(route('admin.classes.destroy', $extra))->assertSessionHas('status');
         $this->assertModelMissing($extra);
 
+        SchoolClass::where('name', '4B')->delete();
         $this->actingAs($this->admin)->delete(route('admin.classes.destroy', SchoolClass::first()))->assertSessionHas('error', 'Deve restare almeno una classe.');
         $this->assertSame(1, SchoolClass::count());
     }

@@ -27,22 +27,29 @@ class SchoolClassScheduleTest extends TestCase
         $this->travelTo('2026-11-30 10:00:00');
 
         $this->user = User::factory()->create();
-        $this->standard = SchoolClass::firstWhere('name', 'Orario standard');
+        $this->standard = SchoolClass::firstWhere('name', 'IFTS');
         $this->third = SchoolClass::factory()->create([
             'name' => '3A',
             'breaks' => [['start' => '10:50', 'end' => '11:05'], ['start' => '12:00', 'end' => '12:15']],
         ]);
     }
 
-    public function test_a_standard_class_exists_with_the_lab_breaks(): void
+    public function test_the_lab_classes_are_ifts_and_4b_with_the_standard_breaks(): void
     {
-        $this->assertSame(['08:45', '09:45', '10:45', '11:45', '12:45', '13:45'], $this->standard->slots()->keys()->all());
+        $this->assertSame(['3A', '4B', 'IFTS'], SchoolClass::orderBy('name')->pluck('name')->all());
+
+        foreach (['IFTS', '4B'] as $name) {
+            $this->assertSame(
+                ['08:45', '09:45', '10:45', '11:45', '12:45', '13:45'],
+                SchoolClass::firstWhere('name', $name)->slots()->keys()->all(),
+            );
+        }
     }
 
     public function test_class_picker_is_shown_above_the_calendars(): void
     {
         $this->get(route('home'))
-            ->assertSeeInOrder(['Prenotazioni della settimana', 'La tua classe', '3A', 'Orario standard', 'Settimana dal'], false)
+            ->assertSeeInOrder(['Prenotazioni della settimana', 'La tua classe', '3A', '4B', 'IFTS', 'Settimana dal'], false)
             ->assertSee('name="classe"', false);
 
         $this->actingAs($this->user)->get(route('calendar'))->assertSee('La tua classe');
@@ -128,7 +135,7 @@ class SchoolClassScheduleTest extends TestCase
 
     public function test_breaks_that_only_touch_do_not_overlap(): void
     {
-        $touching = SchoolClass::factory()->create(['name' => '4B', 'breaks' => [['start' => '11:00', 'end' => '11:15']]]);
+        $touching = SchoolClass::factory()->create(['name' => '5C', 'breaks' => [['start' => '11:00', 'end' => '11:15']]]);
         foreach (Headset::all() as $headset) {
             Booking::factory()->create(['headset_id' => $headset->id, 'date' => '2026-12-01', 'slot' => '10:45', 'end' => '11:00']);
         }

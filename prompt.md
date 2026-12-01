@@ -230,3 +230,9 @@ sopra il calendario fai senala
 sopra ill  calendario fai scegliere che classe sei e in base a quello nel calendario vedi le pause
 
 ---
+
+## 2026-12-01 09:59:36 CET
+
+come classe metti IFTS e 4B
+
+---
