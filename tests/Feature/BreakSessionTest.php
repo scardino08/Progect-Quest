@@ -137,6 +137,22 @@ class BreakSessionTest extends TestCase
         $this->assertSame(1, BreakSession::count());
     }
 
+    public function test_the_admin_picks_the_day_from_a_calendar_of_lesson_days(): void
+    {
+        BreakSession::factory()->create(['school_class_id' => $this->ifts->id, 'date' => '2026-12-01', 'start' => '10:00', 'end' => '10:15']);
+        BreakSession::factory()->create(['school_class_id' => $this->ifts->id, 'date' => '2026-12-01', 'start' => '11:00', 'end' => '11:15']);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.breaks.index'))->assertOk();
+
+        $response->assertSee('data-date-calendar', false)->assertSee('id="classe-pausa"', false);
+        $calendar = $response->viewData('calendar');
+        $this->assertSame('2026-11-30', $calendar['min']);
+        $this->assertSame('2027-01-29', $calendar['max']);
+        $this->assertSame([1, 2, 3], $calendar['schoolDays'][$this->ifts->id]);
+        $this->assertSame([4, 5], $calendar['schoolDays'][SchoolClass::firstWhere('name', '4B')->id]);
+        $this->assertSame(['2026-12-01' => 2], $calendar['breakDays'][$this->ifts->id]->all());
+    }
+
     public function test_the_admin_break_form_shows_each_class_lesson_days(): void
     {
         $this->actingAs($this->admin)

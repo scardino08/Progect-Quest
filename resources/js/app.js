@@ -96,3 +96,10 @@ if (mobileMenu) {
         }
     });
 }
+
+/**
+ * Admin break form: the date field becomes a calendar of school days.
+ */
+document.querySelectorAll('[data-date-calendar]').forEach((root) => {
+    import('./date-calendar.js').then(({ initDateCalendar }) => initDateCalendar(root));
+});

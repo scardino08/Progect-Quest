@@ -439,3 +439,8 @@ sistema visori prenotabili su amministrazione pk ne è stato prenotato uno, ma s
 togli la sezione giochi
 
 ---
+## 2026-12-02 12:44:59 CET
+
+per l'amministratore quando prenota una pausa nela data metti il calendario
+
+---
