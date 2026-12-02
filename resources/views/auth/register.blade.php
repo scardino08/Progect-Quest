@@ -4,7 +4,13 @@
             @csrf
 
             <x-form.input name="name" label="Nome e cognome" required autofocus autocomplete="name" />
-            <x-form.input name="email" label="Email della scuola" type="email" required autocomplete="username" placeholder="nome.cognome@{{ config('auth.allowed_email_domain') }}" />
+            @php($schoolDomain = '@'.config('auth.allowed_email_domain'))
+            <x-form.input name="email" label="Email della scuola" type="email" required autocomplete="username"
+                          :placeholder="'nome.cognome'.$schoolDomain"
+                          :pattern="'[^@\\s]+'.preg_quote($schoolDomain)"
+                          :title="'Usa la tua email della scuola ('.$schoolDomain.')'"
+                          aria-describedby="email-aiuto" />
+            <p id="email-aiuto" class="-mt-2 text-sm text-ink/60 dark:text-white/60">Possono registrarsi solo gli indirizzi <strong>{{ $schoolDomain }}</strong>.</p>
             <x-form.input name="password" label="Password" type="password" required autocomplete="new-password" />
             <x-form.input name="password_confirmation" label="Conferma password" type="password" required autocomplete="new-password" />
 

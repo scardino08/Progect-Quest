@@ -399,3 +399,13 @@ questo è l'orario della classe ifts le pause falle con programmazione ogni ora 
 come amministratore metti anche a.ros@donboscosandona.it
 
 ---
+## 2026-12-02 11:52:48 CET
+
+pubblicalo con github
+
+---
+## 2026-12-02 11:52:48 CET
+
+fallo in modo che puoi registrarti solo col dominio della scuola
+
+---

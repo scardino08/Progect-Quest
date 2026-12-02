@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 #[Fillable(['name', 'email', 'google_id', 'avatar', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -57,6 +58,18 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->is_admin || $this->isConfiguredAdmin();
+    }
+
+    /**
+     * Whether the email belongs to the school domain (AUTH_ALLOWED_EMAIL_DOMAIN):
+     * exactly "name@domain", not a subdomain or a look-alike domain.
+     */
+    public static function isSchoolEmail(string $email): bool
+    {
+        $email = Str::lower(trim($email));
+        $domain = Str::lower(config('auth.allowed_email_domain'));
+
+        return substr_count($email, '@') === 1 && Str::after($email, '@') === $domain && Str::before($email, '@') !== '';
     }
 
     /**
