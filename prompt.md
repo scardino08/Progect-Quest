@@ -424,3 +424,8 @@ riavvia la macchina
 pubblicalo su github
 
 ---
+## 2026-12-02 12:11:59 CET
+
+fatto ora dammi il link dove posso vederlo
+
+---
