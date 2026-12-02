@@ -414,3 +414,8 @@ fallo in modo che puoi registrarti solo col dominio della scuola
 ora fallo responsive per tutti i dispositivi
 
 ---
+## 2026-12-02 12:06:51 CET
+
+riavvia la macchina
+
+---
