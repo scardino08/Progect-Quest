@@ -21,7 +21,7 @@
                               onsubmit="return confirm(@js('Eliminare la classe '.$class->name.'? Verranno eliminate anche le sue pause e le prenotazioni.'))">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="text-sm font-medium text-rose-600 hover:underline dark:text-rose-300">Elimina</button>
+                            <button type="submit" class="min-h-11 px-1 text-sm font-medium text-rose-600 hover:underline dark:text-rose-300">Elimina</button>
                         </form>
                     @endif
                 </div>

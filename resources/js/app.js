@@ -72,3 +72,32 @@ if (heroHeadset) {
     });
     visibility.observe(heroHeadset);
 }
+
+/**
+ * Admin tabs: on small screens they scroll sideways, so bring the current
+ * one into view.
+ */
+document.querySelectorAll('[data-scroll-to-current]').forEach((nav) => {
+    const current = nav.querySelector('[aria-current="page"]');
+    if (current) {
+        nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+    }
+});
+
+/**
+ * Phone menu: close it with Escape or by tapping outside it.
+ */
+const mobileMenu = document.querySelector('[data-mobile-menu]');
+if (mobileMenu) {
+    document.addEventListener('click', (event) => {
+        if (mobileMenu.open && !mobileMenu.contains(event.target)) {
+            mobileMenu.open = false;
+        }
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && mobileMenu.open) {
+            mobileMenu.open = false;
+            mobileMenu.querySelector('summary')?.focus();
+        }
+    });
+}

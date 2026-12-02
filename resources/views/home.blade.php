@@ -62,7 +62,7 @@
         <div class="flex flex-wrap items-baseline justify-between gap-3">
             <h2 class="font-display text-2xl font-bold tracking-tight">Prossime pause</h2>
             @if ($hasMoreBreaks)
-                <a href="{{ route('breaks.index') }}" class="font-semibold text-iris underline-offset-4 hover:underline">Tutte le pause</a>
+                <a href="{{ route('breaks.index') }}" class="inline-flex min-h-11 items-center font-semibold text-iris underline-offset-4 hover:underline">Tutte le pause</a>
             @endif
         </div>
 
@@ -84,17 +84,17 @@
         <div class="mt-6 grid gap-4 sm:grid-cols-2">
             @foreach ($models as $model)
                 <button type="button" data-open-dialog="modello-{{ $model['key'] }}" aria-haspopup="dialog"
-                        class="card group flex items-center gap-5 p-5 text-left transition duration-150 hover:border-iris">
-                    <span class="flex size-16 shrink-0 items-center justify-center rounded-md border border-ink/15 dark:border-white/15">
+                        class="card group flex flex-wrap items-center gap-4 p-4 text-left transition duration-150 hover:border-iris sm:flex-nowrap sm:gap-5 sm:p-5">
+                    <span class="flex size-14 shrink-0 items-center justify-center rounded-md border border-ink/15 sm:size-16 dark:border-white/15">
                         <x-logo class="h-7 w-auto" />
                     </span>
-                    <span class="grow">
+                    <span class="min-w-0 flex-1">
                         <span class="font-display block text-lg font-bold">{{ $model['name'] }}</span>
                         <span class="block text-sm text-ink/60 dark:text-white/60">
                             {{ $model['count'] === 1 ? '1 visore' : $model['count'].' visori' }} nel laboratorio
                         </span>
                     </span>
-                    <span class="rounded-md border border-ink/20 px-3 py-1.5 text-sm font-bold text-iris transition group-hover:border-iris dark:border-white/20">
+                    <span class="flex min-h-11 w-full items-center justify-center rounded-md border border-ink/20 px-3 text-sm font-bold whitespace-nowrap text-iris transition group-hover:border-iris sm:w-auto dark:border-white/20">
                         Vedi in 3D
                     </span>
                 </button>

@@ -15,21 +15,26 @@
 </head>
 <body class="min-h-screen font-sans text-ink antialiased dark:text-white">
     <div class="relative z-10 flex min-h-screen flex-col">
+        @php
+            $menu = collect([
+                ['route' => 'games.index', 'active' => 'games.index', 'label' => 'Giochi', 'show' => true],
+                ['route' => 'bookings.index', 'active' => 'bookings.index', 'label' => 'Le mie prenotazioni', 'show' => auth()->check() && auth()->user()->can('book-headsets')],
+                ['route' => 'admin.dashboard', 'active' => 'admin.*', 'label' => 'Amministrazione', 'show' => auth()->check() && auth()->user()->can('admin')],
+            ])->where('show', true);
+        @endphp
         <header class="sticky top-0 z-30 border-b-2 border-black bg-mist dark:border-marker dark:bg-night">
-            <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-                <a href="{{ route('home') }}" class="group flex items-center gap-3">
-                    <x-logo class="h-7 w-auto" />
+            <div class="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+                <a href="{{ route('home') }}" class="group flex min-h-11 items-center gap-3">
+                    <x-logo class="h-7 w-auto shrink-0" />
                     <span class="font-display text-lg font-extrabold tracking-tight [font-stretch:125%]">{{ config('app.name') }}</span>
                 </a>
-                <nav class="flex flex-wrap items-center gap-1 text-sm">
-                    <x-nav-link route="games.index">Giochi</x-nav-link>
+
+                {{-- Tablet and computer: everything in one row. --}}
+                <nav class="hidden items-center gap-1 text-sm md:flex" aria-label="Menu principale">
+                    @foreach ($menu as $item)
+                        <x-nav-link :route="$item['route']" :active="$item['active']">{{ $item['label'] }}</x-nav-link>
+                    @endforeach
                     @auth
-                        @can('book-headsets')
-                            <x-nav-link route="bookings.index">Le mie prenotazioni</x-nav-link>
-                        @endcan
-                        @can('admin')
-                            <x-nav-link route="admin.dashboard" active="admin.*">Amministrazione</x-nav-link>
-                        @endcan
                         <span class="ml-2 flex items-center gap-2 border-l border-ink/20 pl-3 dark:border-white/20">
                             <span class="leading-tight">
                                 <span class="block font-medium">{{ auth()->user()->name }}</span>
@@ -37,13 +42,50 @@
                             </span>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="rounded-md px-3 py-1 text-ink/60 underline-offset-4 transition hover:text-ink hover:underline dark:text-white/60 dark:hover:text-white">Esci</button>
+                                <button type="submit" class="rounded-md px-3 py-2 text-ink/60 underline-offset-4 transition hover:text-ink hover:underline dark:text-white/60 dark:hover:text-white">Esci</button>
                             </form>
                         </span>
                     @else
-                        <a href="{{ route('login') }}" class="btn-primary py-2">Accedi</a>
+                        <a href="{{ route('login') }}" class="btn-primary ml-2 py-2">Accedi</a>
                     @endauth
                 </nav>
+
+                {{-- Phone: a menu that opens below the bar. --}}
+                <details class="group md:hidden" data-mobile-menu>
+                    <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md border-2 border-black px-3 font-bold dark:border-marker [&::-webkit-details-marker]:hidden">
+                        <svg class="size-5 group-open:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                        <svg class="hidden size-5 group-open:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                        Menu
+                    </summary>
+                    <nav class="absolute inset-x-0 top-full border-b-2 border-black bg-mist px-4 pt-2 pb-4 shadow-[0_12px_20px_-12px_rgb(0_0_0/0.35)] dark:border-marker dark:bg-night" aria-label="Menu principale">
+                        @auth
+                            <p class="border-b border-ink/15 py-3 leading-tight dark:border-white/15">
+                                <span class="block font-bold">{{ auth()->user()->name }}</span>
+                                <span class="block text-sm text-ink/60 dark:text-white/60">{{ auth()->user()->roleLabel() }}</span>
+                            </p>
+                        @endauth
+                        <ul class="grid">
+                            @foreach ($menu as $item)
+                                @php($isActive = request()->routeIs($item['active']))
+                                <li>
+                                    <a href="{{ route($item['route']) }}" @if ($isActive) aria-current="page" @endif @class([
+                                        'flex min-h-12 items-center border-b border-ink/10 text-base font-bold dark:border-white/10',
+                                        'text-ink dark:text-marker' => $isActive,
+                                        'text-ink/75 dark:text-white/75' => ! $isActive,
+                                    ])><span @class(['marker px-1 text-black dark:bg-none dark:text-marker' => $isActive])>{{ $item['label'] }}</span></a>
+                                </li>
+                            @endforeach
+                        </ul>
+                        @auth
+                            <form method="POST" action="{{ route('logout') }}" class="mt-4">
+                                @csrf
+                                <button type="submit" class="btn-secondary w-full py-3">Esci</button>
+                            </form>
+                        @else
+                            <a href="{{ route('login') }}" class="btn-primary mt-4 w-full py-3">Accedi</a>
+                        @endauth
+                    </nav>
+                </details>
             </div>
         </header>
 

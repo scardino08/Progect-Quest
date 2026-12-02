@@ -41,7 +41,7 @@
             <div class="card mt-4 p-8 text-center text-ink/50 dark:text-white/50">Nessuna pausa prenotata dalla {{ $schoolClass?->name }}.</div>
         @else
             <div class="card mt-4 overflow-x-auto">
-                <table class="w-full min-w-[640px] text-sm">
+                <table class="table-stack w-full min-w-[640px] text-sm">
                     <thead class="border-b border-ink/10 text-left text-ink/50 dark:border-white/10 dark:text-white/50">
                         <tr>
                             <th class="p-3 font-medium">Giorno</th>
@@ -54,10 +54,10 @@
                     <tbody class="divide-y divide-ink/5 dark:divide-white/5">
                         @foreach ($bookings as $booking)
                             <tr>
-                                <td class="p-3 capitalize">{{ $booking->date->translatedFormat('D j M') }}</td>
-                                <td class="p-3">{{ $booking->slotLabel() }}</td>
-                                <td class="p-3">{{ $booking->headset->name }}</td>
-                                <td class="p-3">
+                                <td data-label="Giorno" class="p-3 capitalize">{{ $booking->date->translatedFormat('D j M') }}</td>
+                                <td data-label="Pausa" class="p-3">{{ $booking->slotLabel() }}</td>
+                                <td data-label="Visore" class="p-3">{{ $booking->headset->name }}</td>
+                                <td data-label="Prenotato da" class="p-3">
                                     {{ $booking->user->name }}
                                     <span class="block text-xs text-ink/50 dark:text-white/50">{{ $booking->user->email }}</span>
                                 </td>
@@ -91,7 +91,7 @@
             <div class="card mt-4 p-8 text-center text-ink/50 dark:text-white/50">Nessun visore a casa per la {{ $schoolClass?->name }}.</div>
         @else
             <div class="card mt-4 overflow-x-auto">
-                <table class="w-full min-w-[640px] text-sm">
+                <table class="table-stack w-full min-w-[640px] text-sm">
                     <thead class="border-b border-ink/10 text-left text-ink/50 dark:border-white/10 dark:text-white/50">
                         <tr>
                             <th class="p-3 font-medium">Periodo</th>
@@ -104,13 +104,13 @@
                     <tbody class="divide-y divide-ink/5 dark:divide-white/5">
                         @foreach ($loans as $loan)
                             <tr>
-                                <td class="p-3">{{ ucfirst($loan->periodLabel()) }}</td>
-                                <td class="p-3">{{ $loan->headset->name }}</td>
-                                <td class="p-3">
+                                <td data-label="Periodo" class="p-3">{{ ucfirst($loan->periodLabel()) }}</td>
+                                <td data-label="Visore" class="p-3">{{ $loan->headset->name }}</td>
+                                <td data-label="Preso da" class="p-3">
                                     {{ $loan->user->name }}
                                     <span class="block text-xs text-ink/50 dark:text-white/50">{{ $loan->user->email }}</span>
                                 </td>
-                                <td class="p-3">
+                                <td data-label="Stato" class="p-3">
                                     @if ($loan->isOverdue())
                                         <span class="font-semibold text-rose-600 dark:text-rose-300">In ritardo</span>
                                     @elseif ($loan->hasStarted())

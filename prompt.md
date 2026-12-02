@@ -409,3 +409,8 @@ pubblicalo con github
 fallo in modo che puoi registrarti solo col dominio della scuola
 
 ---
+## 2026-12-02 11:55:11 CET
+
+ora fallo responsive per tutti i dispositivi
+
+---

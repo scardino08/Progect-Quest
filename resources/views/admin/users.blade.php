@@ -15,7 +15,7 @@
         <nav class="flex flex-wrap gap-2 text-sm" aria-label="Mostra per ruolo">
             @foreach (\App\Http\Controllers\Admin\UserController::ROLES as $key => $label)
                 <a href="{{ route('admin.users.index', ['ruolo' => $key, 'ordine' => $order]) }}" @if ($role === $key) aria-current="true" @endif @class([
-                    'rounded-md border px-3 py-1.5 font-bold transition',
+                    'inline-flex min-h-11 items-center rounded-md border px-3 font-bold transition',
                     'border-black bg-marker text-black dark:border-marker' => $role === $key,
                     'border-ink/20 hover:border-iris dark:border-white/20' => $role !== $key,
                 ])>{{ $label }}</a>
@@ -26,7 +26,7 @@
             <span class="text-ink/60 dark:text-white/60">Ordina per</span>
             @foreach (\App\Http\Controllers\Admin\UserController::ORDERS as $key => $label)
                 <a href="{{ route('admin.users.index', ['ordine' => $key, 'ruolo' => $role]) }}" @if ($order === $key) aria-current="true" @endif @class([
-                    'rounded-md border px-3 py-1.5 font-bold transition',
+                    'inline-flex min-h-11 items-center rounded-md border px-3 font-bold transition',
                     'border-black bg-marker text-black dark:border-marker' => $order === $key,
                     'border-ink/20 hover:border-iris dark:border-white/20' => $order !== $key,
                 ])>{{ $label }}</a>
@@ -35,7 +35,7 @@
     </div>
 
     <div class="card mt-4 overflow-x-auto">
-        <table class="w-full min-w-[860px] text-sm">
+        <table class="table-stack w-full min-w-[860px] text-sm">
             <thead class="border-b border-ink/10 text-left text-ink/50 dark:border-white/10 dark:text-white/50">
                 <tr>
                     <th class="p-3 font-medium">Nome</th>
@@ -49,11 +49,11 @@
                 @foreach ($users as $user)
                     @php($used = $headsetUse[$user->id] ?? [])
                     <tr class="align-top">
-                        <td class="p-3">
+                        <td data-label="Nome" class="p-3">
                             <span class="font-bold">{{ $user->name }}</span>
                             <span class="block text-xs text-ink/50 dark:text-white/50">{{ $user->email }}</span>
                         </td>
-                        <td class="p-3 whitespace-nowrap">
+                        <td data-label="Registrato" class="p-3 whitespace-nowrap">
                             @if ($user->created_at)
                                 <time datetime="{{ $user->created_at->toIso8601String() }}" title="{{ $user->created_at->translatedFormat('j F Y, H:i') }}">
                                     {{ $user->created_at->isToday() ? 'Oggi, '.$user->created_at->format('H:i') : $user->created_at->translatedFormat('j M Y') }}
@@ -63,7 +63,7 @@
                             @endif
                             <span class="block text-xs text-ink/50 dark:text-white/50">{{ $user->google_id ? 'Con Google' : 'Con email e password' }}</span>
                         </td>
-                        <td class="p-3">
+                        <td data-label="Prenotazioni" class="p-3">
                             @if ($user->bookings_count === 0 && $user->home_loans_count === 0)
                                 <span class="text-ink/50 dark:text-white/50">Nessuna</span>
                             @else
@@ -79,7 +79,7 @@
                                 @endif
                             @endif
                         </td>
-                        <td class="p-3">
+                        <td data-label="Quest usati" class="p-3">
                             @if ($used)
                                 <ul class="flex flex-wrap gap-1.5">
                                     @foreach ($used as $modelName => $times)
@@ -93,7 +93,7 @@
                                 <span class="text-ink/50 dark:text-white/50">Nessuno</span>
                             @endif
                         </td>
-                        <td class="p-3">
+                        <td data-label="Ruolo" class="p-3">
                             @if ($user->is(auth()->user()))
                                 <span class="font-bold">Amministratore</span> <span class="text-ink/50 dark:text-white/50">(tu)</span>
                             @elseif ($user->isConfiguredAdmin())

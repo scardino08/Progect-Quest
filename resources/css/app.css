@@ -90,7 +90,7 @@
         background-position: -1px -1px;
     }
 
-    /* The red margin of the notebook, down the left edge. */
+    /* The notebook margin, down the left edge: only on screens wide enough to keep it clear of the content. */
     body::before {
         content: '';
         position: fixed;
@@ -102,7 +102,7 @@
         z-index: 0;
     }
 
-    @media (width < 40rem) {
+    @media (width < 76rem) {
         body::before {
             display: none;
         }
@@ -259,6 +259,69 @@ select.input option:checked {
     select.input option:checked {
         background-color: #ffd400;
         color: #000000;
+    }
+}
+
+/*
+ * Tables on phones: each row becomes a small card, every cell with its
+ * column name above it (from data-label). Unlayered so it wins over the
+ * min-width utilities the tables use on larger screens.
+ */
+@media (width < 48rem) {
+    table.table-stack,
+    table.table-stack tbody,
+    table.table-stack tr,
+    table.table-stack td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    table.table-stack thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    table.table-stack tr {
+        padding: 0.75rem 1rem;
+    }
+
+    table.table-stack td {
+        padding: 0.25rem 0;
+        text-align: left;
+    }
+
+    table.table-stack td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.75rem;
+        color: color-mix(in oklab, var(--color-ink) 55%, transparent);
+    }
+
+    table.table-stack td:empty {
+        display: none;
+    }
+}
+
+/* Touch screens and phones: buttons and checkboxes big enough for a finger (44px). */
+@media (pointer: coarse), (width < 48rem) {
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger,
+    .game-chip {
+        min-height: 2.75rem;
+    }
+
+    label:has(> input[type='checkbox']) {
+        min-height: 2.75rem;
+    }
+
+    input[type='checkbox'] {
+        width: 1.25rem;
+        height: 1.25rem;
     }
 }
 

@@ -1,6 +1,6 @@
 <x-layouts.app title="Prenota">
     <div class="mx-auto max-w-xl px-4 py-12">
-        <a href="{{ route('breaks.index', ['classe' => $session->school_class_id]) }}" class="inline-flex items-center gap-1 text-sm font-medium text-ink/60 transition hover:text-iris dark:text-white/60">
+        <a href="{{ route('breaks.index', ['classe' => $session->school_class_id]) }}" class="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-ink/60 transition hover:text-iris dark:text-white/60">
             <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12.8 15.2a.75.75 0 0 1-1.06 0l-4.67-4.67a.75.75 0 0 1 0-1.06l4.67-4.67a.75.75 0 1 1 1.06 1.06L8.66 10l4.14 4.14a.75.75 0 0 1 0 1.06Z" clip-rule="evenodd"/></svg>
             Torna alle pause
         </a>
