@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Booking;
 use App\Models\BreakSession;
 use App\Models\Headset;
+use App\Models\SchoolClass;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -91,6 +92,23 @@ class AdminDashboardTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertSeeInOrder(['Ultimi iscritti', 'Marta Blu', 'Iscritto Vecchio'])
             ->assertSeeInOrder(['Ultime prenotazioni', 'Marta Blu', 'ha prenotato 2 visori', 'Meta Quest 3 n. 1', 'Meta Quest 3 n. 2']);
+    }
+
+    public function test_free_headsets_count_the_bookings_of_the_next_break(): void
+    {
+        // Monday 10:00: the 09:45 break is over, the 10:30 one is next.
+        $over = BreakSession::factory()->create(['date' => '2026-11-30', 'start' => '09:45', 'end' => '10:00']);
+        $next = BreakSession::factory()->create(['school_class_id' => SchoolClass::firstWhere('name', 'IFTS')->id, 'date' => '2026-11-30', 'start' => '10:30', 'end' => '10:45']);
+        foreach ([$over, $over, $next] as $i => $session) {
+            Booking::factory()->create([
+                'headset_id' => Headset::orderBy('name')->skip($i)->value('id'), 'break_session_id' => $session->id,
+                'date' => $session->date, 'slot' => $session->start, 'end' => $session->end,
+            ]);
+        }
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertSeeInOrder(['visori liberi nella prossima pausa', '4 su 5', 'oggi 10:30–10:45, IFTS']);
     }
 
     public function test_dashboard_says_when_there_are_no_bookings_today(): void

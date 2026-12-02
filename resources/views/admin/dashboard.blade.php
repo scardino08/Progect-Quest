@@ -5,7 +5,9 @@
             ['value' => $stats['week'], 'label' => 'prenotazioni questa settimana'],
             ['value' => $stats['upcoming'], 'label' => 'prenotazioni in programma'],
             ['value' => $stats['atHome'], 'label' => 'visori a casa oggi'],
-            ['value' => $stats['headsets'].' su '.$stats['headsetsTotal'], 'label' => 'visori prenotabili'],
+            $nextBreak
+                ? ['value' => $nextBreakFree.' su '.$stats['headsets'], 'label' => 'visori liberi nella prossima pausa', 'note' => ($nextBreak->date->isToday() ? 'oggi' : $nextBreak->date->translatedFormat('D j M')).' '.$nextBreak->label().', '.$nextBreak->schoolClass->name.($nextBreak->hasStarted() ? ' (in corso)' : '')]
+                : ['value' => $stats['headsets'].' su '.$stats['headsets'], 'label' => 'visori liberi', 'note' => 'nessuna pausa in programma'],
             ['value' => $stats['students'], 'label' => 'studenti registrati'],
         ];
     @endphp
@@ -15,6 +17,9 @@
             <div class="card p-5">
                 <dt class="text-sm text-ink/60 dark:text-white/60">{{ $tile['label'] }}</dt>
                 <dd class="font-display mt-2 text-3xl font-bold tabular-nums">{{ $tile['value'] }}</dd>
+                @isset($tile['note'])
+                    <dd class="mt-1 text-xs text-ink/55 dark:text-white/55">{{ $tile['note'] }}</dd>
+                @endisset
             </div>
         @endforeach
     </dl>

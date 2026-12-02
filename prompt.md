@@ -429,3 +429,8 @@ pubblicalo su github
 fatto ora dammi il link dove posso vederlo
 
 ---
+## 2026-12-02 12:35:58 CET
+
+sistema visori prenotabili su amministrazione pk ne è stato prenotato uno, ma segna cmq 5 su 5
+
+---

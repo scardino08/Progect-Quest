@@ -9,6 +9,7 @@ use App\Models\Headset;
 use App\Models\HomeLoan;
 use App\Models\User;
 use App\Support\BookingSchedule;
+use App\Support\BreakBoard;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
@@ -37,6 +38,17 @@ class DashboardController extends Controller
             ->orderBy('name')
             ->get();
 
+        // The break happening now or the next one, with how many headsets are still free.
+        $nextBreak = BreakSession::query()
+            ->with('schoolClass')
+            ->where(fn ($query) => $query
+                ->whereDate('date', '>', $today)
+                ->orWhere(fn ($query) => $query->whereDate('date', $today)->where('end', '>', now()->format('H:i'))))
+            ->orderBy('date')
+            ->orderBy('start')
+            ->first();
+        $nextBreakItem = $nextBreak ? BreakBoard::build(collect([$nextBreak]))->items->first() : null;
+
         return view('admin.dashboard', [
             'stats' => [
                 'today' => $todayBookings->flatten()->count(),
@@ -47,6 +59,8 @@ class DashboardController extends Controller
                 'headsetsTotal' => $usage->count(),
                 'students' => User::query()->students()->count(),
             ],
+            'nextBreak' => $nextBreak,
+            'nextBreakFree' => $nextBreakItem['free'] ?? null,
             'breaksToday' => BreakSession::query()->whereDate('date', $today)->count(),
             'todayBookings' => $todayBookings,
             'usage' => $usage,
