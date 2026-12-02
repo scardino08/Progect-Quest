@@ -13,7 +13,7 @@ class BookingPolicy
      */
     public function delete(User $user, Booking $booking): bool
     {
-        if ($user->is_admin) {
+        if ($user->isAdmin()) {
             return true;
         }
 

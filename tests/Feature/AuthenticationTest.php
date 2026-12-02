@@ -83,9 +83,39 @@ class AuthenticationTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'mario.rossi@donboscosandona.it', 'is_admin' => false]);
     }
 
+    public function test_school_email_is_saved_in_lowercase_without_spaces(): void
+    {
+        $this->post(route('register'), [
+            'name' => 'Mario Rossi',
+            'email' => '  Mario.Rossi@DonBoscoSandona.IT ',
+            'password' => 'password-sicura',
+            'password_confirmation' => 'password-sicura',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('users', ['email' => 'mario.rossi@donboscosandona.it']);
+    }
+
+    public function test_accounts_outside_the_school_domain_cannot_log_in(): void
+    {
+        User::factory()->create(['email' => 'vecchio@gmail.com']);
+
+        $this->post(route('login'), ['email' => 'vecchio@gmail.com', 'password' => 'password'])
+            ->assertSessionHasErrors(['email' => 'Usa la tua email della scuola (@donboscosandona.it).']);
+
+        $this->assertGuest();
+    }
+
+    public function test_the_register_form_says_only_school_emails_are_accepted(): void
+    {
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('Possono registrarsi solo gli indirizzi <strong>@donboscosandona.it</strong>.', false)
+            ->assertSee('pattern="[^@\\s]+@donboscosandona\\.it"', false);
+    }
+
     public function test_registration_rejects_emails_outside_the_school_domain(): void
     {
-        foreach (['mario@gmail.com', 'mario@donboscosandona.it.example.com', 'mario@altro.donboscosandona.it'] as $email) {
+        foreach (['mario@gmail.com', 'mario@donboscosandona.it.example.com', 'mario@altro.donboscosandona.it', 'mario@fakedonboscosandona.it', 'mario@donboscosandona.it@gmail.com', '@donboscosandona.it'] as $email) {
             $this->post(route('register'), [
                 'name' => 'Mario Rossi',
                 'email' => $email,
@@ -135,10 +165,10 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->get(route('calendar'))->assertRedirect(route('login'));
+        $this->get(route('bookings.index'))->assertRedirect(route('login'));
 
         $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
-            ->assertRedirect(route('calendar'));
+            ->assertRedirect(route('bookings.index'));
     }
 
     public function test_user_can_log_out(): void

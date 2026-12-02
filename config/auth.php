@@ -125,4 +125,20 @@ return [
 
     'allowed_email_domain' => env('AUTH_ALLOWED_EMAIL_DOMAIN', 'donboscosandona.it'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Administrators
+    |--------------------------------------------------------------------------
+    |
+    | Comma separated emails that are always administrators, so the first
+    | admin can be set without touching the database. Other admins can be
+    | named from the admin area.
+    |
+    */
+
+    'admin_emails' => array_values(array_filter(array_map(
+        fn (string $email) => strtolower(trim($email)),
+        explode(',', (string) env('ADMIN_EMAILS', '')),
+    ))),
+
 ];

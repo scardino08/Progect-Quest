@@ -17,6 +17,7 @@ class HeadsetFactory extends Factory
     {
         return [
             'name' => 'Meta Quest '.fake()->unique()->numberBetween(1, 999),
+            'model' => 'quest-3',
             'notes' => null,
             'is_active' => true,
         ];

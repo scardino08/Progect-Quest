@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -42,6 +43,13 @@ class LoginRequest extends FormRequest
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
+
+        // Only school accounts can log in, even if another one is in the database.
+        if (! User::isSchoolEmail($this->string('email')->toString())) {
+            throw ValidationException::withMessages([
+                'email' => 'Usa la tua email della scuola (@'.config('auth.allowed_email_domain').').',
+            ]);
+        }
 
         $credentials = [
             'email' => Str::lower($this->string('email')),

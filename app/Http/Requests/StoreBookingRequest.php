@@ -3,12 +3,15 @@
 namespace App\Http\Requests;
 
 use App\Models\Booking;
-use App\Support\BookingSchedule;
+use App\Models\BreakSession;
+use App\Models\Headset;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Carbon;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
+/**
+ * A student books one headset for themselves, in one break per day.
+ */
 class StoreBookingRequest extends FormRequest
 {
     /**
@@ -16,26 +19,7 @@ class StoreBookingRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'date' => ['required', 'date_format:Y-m-d'],
-            'slot' => ['required', 'string', Rule::in(app(BookingSchedule::class)->slots()->keys())],
-            'headsets' => ['required', 'array', 'min:1'],
-            'headsets.*' => ['integer', 'distinct', Rule::exists('headsets', 'id')->where('is_active', true)],
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        return [
-            'headsets.required' => 'Scegli almeno un visore.',
-            'headsets.min' => 'Scegli almeno un visore.',
-            'headsets.*.exists' => 'Uno dei visori scelti non è disponibile.',
-            'slot.in' => 'Fascia oraria non valida.',
-            'date.date_format' => 'Data non valida.',
-        ];
+        return [];
     }
 
     /**
@@ -45,39 +29,54 @@ class StoreBookingRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
-                if ($validator->errors()->isNotEmpty()) {
-                    return;
-                }
+                $session = $this->breakSession();
 
-                if (! app(BookingSchedule::class)->isBookable($this->bookingDate(), $this->string('slot'))) {
-                    $validator->errors()->add('slot', 'Questa fascia oraria non è prenotabile.');
+                if ($session->hasStarted()) {
+                    $validator->errors()->add('booking', 'Questa pausa è già iniziata.');
 
                     return;
                 }
 
-                $taken = Booking::query()
-                    ->whereDate('date', $this->bookingDate())
-                    ->where('slot', $this->string('slot'))
-                    ->whereIn('headset_id', $this->headsetIds())
-                    ->exists();
+                if ($message = self::dayLimitMessage($this->user(), $session)) {
+                    $validator->errors()->add('booking', $message);
 
-                if ($taken) {
-                    $validator->errors()->add('headsets', 'Uno dei visori scelti è appena stato prenotato da qualcun altro.');
+                    return;
+                }
+
+                if (Headset::query()->freeAt($session->date, $session->start, $session->end)->doesntExist()) {
+                    $validator->errors()->add('booking', 'In questa pausa non ci sono più visori liberi.');
                 }
             },
         ];
     }
 
-    public function bookingDate(): Carbon
+    public function breakSession(): BreakSession
     {
-        return $this->date('date', 'Y-m-d')->startOfDay();
+        return $this->route('breakSession');
     }
 
     /**
-     * @return array<int, int>
+     * Why the user cannot book another break on the day of the given one,
+     * or null when they still can.
      */
-    public function headsetIds(): array
+    public static function dayLimitMessage(User $user, BreakSession $session): ?string
     {
-        return array_map('intval', $this->input('headsets', []));
+        $bookedThatDay = Booking::query()
+            ->whereBelongsTo($user)
+            ->whereDate('date', $session->date)
+            ->orderBy('slot')
+            ->get();
+
+        if ($bookedThatDay->contains('break_session_id', $session->id)) {
+            return 'Hai già un visore in questa pausa: ogni studente ne prenota uno.';
+        }
+
+        if ($bookedThatDay->pluck('break_session_id')->unique()->count() < (int) config('booking.breaks_per_day')) {
+            return null;
+        }
+
+        $day = $session->date->isToday() ? 'oggi' : $session->date->translatedFormat('l j F');
+
+        return "Hai già un visore {$day} nella pausa {$bookedThatDay->first()->slotLabel()}: si può prenotare una sola pausa al giorno. Se vuoi cambiarla, annulla prima quella.";
     }
 }

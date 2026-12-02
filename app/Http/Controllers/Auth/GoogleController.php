@@ -44,7 +44,7 @@ class GoogleController extends Controller
 
         $email = Str::lower((string) $googleUser->getEmail());
 
-        if (! Str::endsWith($email, '@'.$this->allowedDomain()) || ! ($googleUser->user['email_verified'] ?? false)) {
+        if (! User::isSchoolEmail($email) || ! ($googleUser->user['email_verified'] ?? false)) {
             return $this->failed('Usa il tuo account Google della scuola (@'.$this->allowedDomain().').');
         }
 

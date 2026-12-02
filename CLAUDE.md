@@ -18,6 +18,34 @@ Formato di ogni voce:
 ---
 ```
 
+## Git: rami e commit (regola obbligatoria)
+
+**Rami**
+- `main` contiene solo lavoro finito e funzionante: non si fanno commit direttamente su `main`.
+- Ogni nuova richiesta (o gruppo di richieste sullo stesso argomento) si sviluppa su un ramo creato da `main` aggiornato:
+  - `feature/<descrizione-breve>` per nuove funzioni (es. `feature/calendario-pause`);
+  - `fix/<descrizione-breve>` per correzioni;
+  - `chore/<descrizione-breve>` per configurazione, dipendenze, strumenti.
+- Nomi dei rami in minuscolo, parole separate da trattini.
+- Se il ramo corrente riguarda già lo stesso argomento, si continua su quello; se la richiesta è su un argomento nuovo, si crea un nuovo ramo.
+
+**Commit automatici**
+- Alla fine di ogni richiesta completata si fa un commit, senza aspettare che l'utente lo chieda, solo se:
+  - i test passano (`php artisan test --compact`);
+  - il codice è formattato (`vendor/bin/pint --dirty --format agent`).
+- Se i test non passano, non si fa il commit: si segnala il problema all'utente.
+- Un commit per ogni modifica logica (non mescolare argomenti diversi nello stesso commit).
+- Messaggio in italiano: prima riga breve all'imperativo (massimo ~60 caratteri, es. "Aggiungi le pause al calendario"), poi una riga vuota e un elenco delle modifiche principali.
+- Includere sempre `prompt.md` nel commit della richiesta a cui si riferisce.
+- Aggiungere i file per nome (`git add <file>`), non `git add -A`; non committare mai `.env`, credenziali o file che l'utente non ha chiesto di cambiare.
+
+**Push automatico**
+- Dopo ogni commit si fa subito `git push` del ramo corrente (la prima volta `git push -u origin <ramo>`), senza aspettare che l'utente lo chieda.
+- Se il push non riesce (es. credenziali mancanti o conflitti), il commit resta in locale: si segnala il problema all'utente e non si forzano mai push (`--force`) né si riscrive la storia già pubblicata.
+
+**Pull request e merge**
+- Apertura di pull request e merge in `main` si fanno solo quando l'utente lo chiede.
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
