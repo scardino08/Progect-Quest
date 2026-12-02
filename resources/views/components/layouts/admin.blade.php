@@ -8,7 +8,7 @@
         {{-- On small screens the tabs stay on one line and scroll sideways. --}}
         <nav class="-mx-4 mt-6 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Sezioni dell'amministrazione" data-scroll-to-current>
             <div class="flex min-w-max gap-x-6 border-b border-ink/10 text-sm whitespace-nowrap text-ink/60 dark:border-white/10 dark:text-white/60">
-                @foreach (['admin.dashboard' => 'Panoramica', 'admin.breaks.index' => 'Pause', 'admin.bookings' => 'Prenotazioni', 'admin.games.index' => 'Giochi', 'admin.classes.index' => 'Classi', 'admin.headsets.index' => 'Visori', 'admin.users.index' => 'Utenti'] as $route => $label)
+                @foreach (['admin.dashboard' => 'Panoramica', 'admin.breaks.index' => 'Pause', 'admin.bookings' => 'Prenotazioni', 'admin.classes.index' => 'Classi', 'admin.headsets.index' => 'Visori', 'admin.users.index' => 'Utenti'] as $route => $label)
                     <a href="{{ route($route) }}" @if (request()->routeIs($route)) aria-current="page" @endif @class([
                         '-mb-px flex min-h-11 items-center border-b-2 pb-1',
                         'border-iris font-semibold text-ink dark:text-white' => request()->routeIs($route),

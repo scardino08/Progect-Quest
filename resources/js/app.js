@@ -46,11 +46,6 @@ for (const dialog of document.querySelectorAll('dialog')) {
     observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
 }
 
-const gamesRoot = document.querySelector('[data-games]');
-if (gamesRoot) {
-    import('./games.js').then(({ initGames }) => initGames(gamesRoot));
-}
-
 /**
  * Headset shown on the home page: loaded when it comes into view, turnable
  * with the mouse, spinning on its own on touch screens.

@@ -17,7 +17,6 @@
     <div class="relative z-10 flex min-h-screen flex-col">
         @php
             $menu = collect([
-                ['route' => 'games.index', 'active' => 'games.index', 'label' => 'Giochi', 'show' => true],
                 ['route' => 'bookings.index', 'active' => 'bookings.index', 'label' => 'Le mie prenotazioni', 'show' => auth()->check() && auth()->user()->can('book-headsets')],
                 ['route' => 'admin.dashboard', 'active' => 'admin.*', 'label' => 'Amministrazione', 'show' => auth()->check() && auth()->user()->can('admin')],
             ])->where('show', true);

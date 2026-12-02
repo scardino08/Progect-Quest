@@ -434,3 +434,8 @@ fatto ora dammi il link dove posso vederlo
 sistema visori prenotabili su amministrazione pk ne è stato prenotato uno, ma segna cmq 5 su 5
 
 ---
+## 2026-12-02 12:38:53 CET
+
+togli la sezione giochi
+
+---

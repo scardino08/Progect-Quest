@@ -6,14 +6,12 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BreakController;
-use App\Http\Controllers\GameController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\HomeLoanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/pause', BreakController::class)->name('breaks.index');
-Route::get('/giochi', GameController::class)->name('games.index');
 
 Route::middleware('guest')->group(function () {
     Route::get('/accedi', [LoginController::class, 'create'])->name('login');
@@ -53,11 +51,6 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/prenotazioni', [Admin\BookingController::class, 'index'])->name('bookings');
         Route::patch('/prestiti/{homeLoan}/restituito', [Admin\HomeLoanController::class, 'markReturned'])->name('loans.returned');
-
-        Route::get('/giochi', [Admin\GameController::class, 'index'])->name('games.index');
-        Route::post('/giochi', [Admin\GameController::class, 'store'])->name('games.store');
-        Route::put('/giochi/{game}', [Admin\GameController::class, 'update'])->name('games.update');
-        Route::delete('/giochi/{game}', [Admin\GameController::class, 'destroy'])->name('games.destroy');
 
         Route::get('/classi', [Admin\SchoolClassController::class, 'index'])->name('classes.index');
         Route::post('/classi', [Admin\SchoolClassController::class, 'store'])->name('classes.store');
