@@ -378,3 +378,8 @@ fai in modo che le prenotzinoi siamo eque per tutti
 ci sono due tipi di utenti l'amministratore e lo studente
 
 ---
+## 2026-12-02 10:58:30 CET
+
+avviami la macchina
+
+---
