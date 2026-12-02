@@ -388,3 +388,9 @@ avviami la macchina
 togli gli utenti di prova tranne k.scardino@donboscosandona.it
 
 ---
+## 2026-12-02 11:30:45 CET
+
+[immagine: orario della classe IFTS]
+questo è l'orario della classe ifts le pause falle con programmazione ogni ora 15 minuit
+
+---
