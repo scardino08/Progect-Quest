@@ -394,3 +394,8 @@ togli gli utenti di prova tranne k.scardino@donboscosandona.it
 questo è l'orario della classe ifts le pause falle con programmazione ogni ora 15 minuit
 
 ---
+## 2026-12-02 11:43:10 CET
+
+come amministratore metti anche a.ros@donboscosandona.it
+
+---
