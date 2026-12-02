@@ -419,3 +419,8 @@ ora fallo responsive per tutti i dispositivi
 riavvia la macchina
 
 ---
+## 2026-12-02 12:08:35 CET
+
+pubblicalo su github
+
+---
