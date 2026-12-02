@@ -383,3 +383,8 @@ ci sono due tipi di utenti l'amministratore e lo studente
 avviami la macchina
 
 ---
+## 2026-12-02 11:00:00 CET
+
+togli gli utenti di prova tranne k.scardino@donboscosandona.it
+
+---
